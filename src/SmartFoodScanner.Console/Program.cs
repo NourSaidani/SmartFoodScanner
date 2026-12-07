@@ -607,23 +607,14 @@ namespace SmartFoodScanner.ConsoleApp
 
             Console.WriteLine($"\n{first.Name} vs {second.Name}");
 
-            if (!first.IsNutritionDataComplete ||
-                !second.IsNutritionDataComplete)
-            {
-                Console.WriteLine(
-                    "Nutritional comparison unavailable: verified nutrition data is missing for one or both products.");
-            }
-            else
-            {
-                Console.WriteLine("Nutritional comparison per 100g:");
-                PrintMetricDifference("Calories (kcal)", first.HasEnergyKcal, second.HasEnergyKcal, first.EnergyKcal, second.EnergyKcal);
-                PrintMetricDifference("Proteins (g)", first.HasProteins, second.HasProteins, first.Proteins, second.Proteins);
-                PrintMetricDifference("Sugar (g)", first.HasSugars, second.HasSugars, first.Sugars, second.Sugars);
-                PrintMetricDifference("Salt (g)", first.HasSalt, second.HasSalt, first.Salt, second.Salt);
-                PrintMetricDifference("Carbohydrates (g)", first.HasCarbs, second.HasCarbs, first.Carbs, second.Carbs);
-                PrintMetricDifference("Fats (g)", first.HasFats, second.HasFats, first.Fats, second.Fats);
-                Console.WriteLine($"Nutrition grades: {manager.GetNutritionGrade(first)} vs {manager.GetNutritionGrade(second)}");
-            }
+            Console.WriteLine("Nutritional comparison per 100g:");
+            PrintMetricDifference("Calories (kcal)", first.HasEnergyKcal, second.HasEnergyKcal, first.EnergyKcal, second.EnergyKcal);
+            PrintMetricDifference("Proteins (g)", first.HasProteins, second.HasProteins, first.Proteins, second.Proteins);
+            PrintMetricDifference("Sugar (g)", first.HasSugars, second.HasSugars, first.Sugars, second.Sugars);
+            PrintMetricDifference("Salt (g)", first.HasSalt, second.HasSalt, first.Salt, second.Salt);
+            PrintMetricDifference("Carbohydrates (g)", first.HasCarbs, second.HasCarbs, first.Carbs, second.Carbs);
+            PrintMetricDifference("Fats (g)", first.HasFats, second.HasFats, first.Fats, second.Fats);
+            Console.WriteLine($"Nutrition grades: {manager.GetNutritionGrade(first)} vs {manager.GetNutritionGrade(second)}");
 
             var firstOnlyIngredients = first.Ingredients
                 .Where(item => !second.Ingredients.Any(other =>
