@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using SmartFoodScanner.Core.Models;
 
 namespace SmartFoodScanner.Core.Services
@@ -35,15 +36,22 @@ namespace SmartFoodScanner.Core.Services
             "wheat", "blé", "barley", "orge", "rye", "seigle", "gluten"
         };
 
+        private static bool ContainsTerm(string text, string term)
+        {
+            if (string.IsNullOrWhiteSpace(text) || string.IsNullOrWhiteSpace(term))
+                return false;
+
+            string pattern = $@"(?<![\\p{{L}}\\p{{N}}]){Regex.Escape(term.Trim())}(?![\\p{{L}}\\p{{N}}])";
+            return Regex.IsMatch(text, pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        }
+
         private static bool ContainsIngredient(
             Product product, string[] forbidden)
         {
             return (product.Ingredients ?? new List<Ingredient>()).Any(i =>
                 i != null &&
                 !string.IsNullOrWhiteSpace(i.Name) &&
-                forbidden.Any(word =>
-                    i.Name.Contains(word,
-                        StringComparison.OrdinalIgnoreCase)));
+                forbidden.Any(word => ContainsTerm(i.Name, word)));
         }
 
         private static bool ContainsAnimalOrigin(Product product)
@@ -54,8 +62,8 @@ namespace SmartFoodScanner.Core.Services
 
         private static bool MatchesAllergy(string ingredientName, string allergy)
         {
-            if (ingredientName.Contains(allergy, StringComparison.OrdinalIgnoreCase) ||
-                allergy.Contains(ingredientName, StringComparison.OrdinalIgnoreCase))
+            if (ContainsTerm(ingredientName, allergy) ||
+                ContainsTerm(allergy, ingredientName))
                 return true;
 
             string[][] synonymGroups =
@@ -71,8 +79,8 @@ namespace SmartFoodScanner.Core.Services
             };
 
             return synonymGroups.Any(group =>
-                group.Any(term => ingredientName.Contains(term, StringComparison.OrdinalIgnoreCase)) &&
-                group.Any(term => allergy.Contains(term, StringComparison.OrdinalIgnoreCase)));
+                group.Any(term => ContainsTerm(ingredientName, term)) &&
+                group.Any(term => ContainsTerm(allergy, term)));
         }
 
         // Detect allergens
