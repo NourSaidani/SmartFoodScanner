@@ -33,6 +33,18 @@ namespace SmartFoodScanner.Tests
         }
 
         [Fact]
+        public void NutritionStatistics_IgnoreMissingValuesInsteadOfTreatingThemAsZero()
+        {
+            var incomplete = new Product("Incomplete", "Brand", "111111");
+            _manager.AddProduct(incomplete);
+
+            Assert.Empty(_manager.GetTopThreeSugaryProducts());
+            Assert.Empty(_manager.GetProductsExceedingSugar(5));
+            Assert.Null(_manager.GetProductWithLowestSalt());
+            Assert.Null(_manager.GetAverageCalories());
+        }
+
+        [Fact]
         public void GetByBarcodeOrThrow_UnknownBarcode_ThrowsProductNotFoundException()
         {
             Assert.Throws<ProductNotFoundException>(
