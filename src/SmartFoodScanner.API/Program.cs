@@ -57,7 +57,21 @@ foreach (var savedProduct in JsonDataStore.LoadList<Product>(productsPath))
     }
 }
 
+if (manager.GetTotalProductCount() == 0)
+{
+    foreach (var sampleProduct in SampleData.CreateProducts())
+        manager.AddProduct(sampleProduct);
+
+    JsonDataStore.SaveList(productsPath, manager.GetAllProducts());
+}
+
 var profiles = JsonDataStore.LoadList<UserProfile>(profilesPath);
+if (profiles.Count == 0)
+{
+    profiles = SampleData.CreateProfiles();
+    JsonDataStore.SaveList(profilesPath, profiles);
+}
+
 var nextProfileId = profiles.Count == 0 ? 1 : profiles.Max(p => p.UserId) + 1;
 
 // =====================================================
