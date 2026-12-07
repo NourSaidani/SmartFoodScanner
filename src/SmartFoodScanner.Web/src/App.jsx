@@ -40,7 +40,7 @@ function optionalNumber(value) {
 }
 
 function parseIngredients(value) {
-  return value.split(/\\r?\\n/)
+  return value.split(/\r?\n/)
     .flatMap(line => line.includes("|") ? [line] : line.split(","))
     .map(line => line.split("|").map(part => part.trim()))
     .filter(parts => parts[0])
@@ -339,7 +339,7 @@ function App() {
                   <div className="form-grid">
                     {["energyKcal","proteins","carbs","sugars","fats","salt"].map((key,i) => <label key={key}>{["Energy kcal","Protein (g)","Carbs (g)","Sugar (g)","Fat (g)","Salt (g)"][i]}<input type="number" min="0" step="0.01" value={productForm[key]} onChange={e => setProductForm({...productForm,[key]:e.target.value})} /></label>)}
                   </div>
-                  <label>Ingredients (one per line: name | allergen yes/no | animal origin yes/no | origin)<textarea value={productForm.ingredients} onChange={e => setProductForm({...productForm,ingredients:e.target.value})} placeholder={"Oats | no | no | Plant\\nMilk | yes | yes | Animal"} rows="4" /></label>
+                  <label>Ingredients (one per line: name | allergen yes/no | animal origin yes/no | origin)<textarea value={productForm.ingredients} onChange={e => setProductForm({...productForm,ingredients:e.target.value})} placeholder={"Oats | no | no | Plant\nMilk | yes | yes | Animal"} rows="4" /></label>
                   <label>Possible traces (comma separated)<input value={productForm.traceAllergens} onChange={e => setProductForm({...productForm,traceAllergens:e.target.value})} placeholder="Peanuts, milk, sesame..." /></label>
                   <label>Certifications (one per line: type | issuer | status | evidence URL | checked date)<textarea value={productForm.certifications} onChange={e => setProductForm({...productForm,certifications:e.target.value})} placeholder="Organic | Certification body | NeedsVerification | https://... | 2026-12-07" rows="3" /></label>
                   <p className="panel-description">Status: Verified, Declared, NeedsVerification, or IngredientFlagged. A Verified record requires a checked date. Ingredient analysis is not official proof of Halal certification.</p>
