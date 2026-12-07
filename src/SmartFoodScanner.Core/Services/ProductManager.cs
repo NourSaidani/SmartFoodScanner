@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using SmartFoodScanner.Core.Exceptions;
 using SmartFoodScanner.Core.Models;
 
 namespace SmartFoodScanner.Core.Services
