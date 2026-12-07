@@ -26,6 +26,7 @@ namespace SmartFoodScanner.ConsoleApp
                 Console.WriteLine("2. Manage Dietary Profiles");
                 Console.WriteLine("3. Analyze a Food Product");
                 Console.WriteLine("4. Statistics and Reports");
+                Console.WriteLine("5. Compare Two Products");
                 Console.WriteLine("0. Exit");
                 Console.WriteLine("================================");
 
@@ -44,6 +45,9 @@ namespace SmartFoodScanner.ConsoleApp
                         break;
                     case "4":
                         StatisticsMenu();
+                        break;
+                    case "5":
+                        CompareProducts();
                         break;
                     case "0":
                         running = false;
@@ -475,6 +479,63 @@ namespace SmartFoodScanner.ConsoleApp
                 foreach (var product in highSugar)
                     Console.WriteLine(
                         $"{product.Name}: {product.Sugars} g");
+            }
+
+            Pause();
+        }
+
+        // PRODUCT COMPARISON
+        static void CompareProducts()
+        {
+            Console.Clear();
+            Console.WriteLine("===== COMPARE TWO PRODUCTS =====");
+
+            if (manager.GetTotalProductCount() < 2)
+            {
+                Console.WriteLine("At least two products are required.");
+                Pause();
+                return;
+            }
+
+            string firstBarcode = ReadRequired("First product barcode: ");
+            string secondBarcode = ReadRequired("Second product barcode: ");
+
+            var first = manager.FindByBarcode(firstBarcode);
+            var second = manager.FindByBarcode(secondBarcode);
+
+            if (first == null || second == null)
+            {
+                Console.WriteLine("Both products must exist in the product library.");
+                Pause();
+                return;
+            }
+
+            if (string.Equals(first.Barcode, second.Barcode,
+                StringComparison.OrdinalIgnoreCase))
+            {
+                Console.WriteLine("Choose two different products.");
+                Pause();
+                return;
+            }
+
+            Console.WriteLine($"\n{first.Name} vs {second.Name}");
+
+            if (!first.IsNutritionDataComplete ||
+                !second.IsNutritionDataComplete)
+            {
+                Console.WriteLine(
+                    "Nutritional comparison unavailable: verified nutrition data is missing for one or both products.");
+            }
+            else
+            {
+                Console.WriteLine("Nutritional values per 100g:");
+                Console.WriteLine($"Calories: {first.EnergyKcal} vs {second.EnergyKcal} kcal");
+                Console.WriteLine($"Protein: {first.Proteins} vs {second.Proteins} g");
+                Console.WriteLine($"Carbohydrates: {first.Carbs} vs {second.Carbs} g");
+                Console.WriteLine($"Sugar: {first.Sugars} vs {second.Sugars} g");
+                Console.WriteLine($"Fat: {first.Fats} vs {second.Fats} g");
+                Console.WriteLine($"Salt: {first.Salt} vs {second.Salt} g");
+                Console.WriteLine($"Nutrition grades: {manager.GetNutritionGrade(first)} vs {manager.GetNutritionGrade(second)}");
             }
 
             Pause();
