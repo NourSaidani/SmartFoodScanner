@@ -139,6 +139,17 @@ app.MapPost("/api/products", (CreateProductRequest request) =>
             }
         }
 
+        if (request.Certifications != null)
+        {
+            foreach (var item in request.Certifications)
+            {
+                product.Certifications.Add(new Certification(
+                    item.Name,
+                    item.Description,
+                    item.IssuingOrganization));
+            }
+        }
+
         var nutritionValues = new[]
         {
             request.EnergyKcal, request.Proteins, request.Carbs,
@@ -300,7 +311,8 @@ public record CreateProductRequest(
     double? Sugars,
     double? Fats,
     double? Salt,
-    List<CreateIngredientRequest>? Ingredients
+    List<CreateIngredientRequest>? Ingredients,
+    List<CreateCertificationRequest>? Certifications
 );
 
 public record CreateIngredientRequest(
@@ -308,6 +320,12 @@ public record CreateIngredientRequest(
     bool IsAllergen,
     bool IsAnimalOrigin,
     string OriginStatus
+);
+
+public record CreateCertificationRequest(
+    string Name,
+    string Description,
+    string IssuingOrganization
 );
 
 public record CreateProfileRequest(
