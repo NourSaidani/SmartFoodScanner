@@ -54,6 +54,11 @@ namespace SmartFoodScanner.Core.Models
                 throw new ArgumentException(
                     "A verified certification must include the date it was checked.");
 
+            if (string.Equals(status, "Verified", StringComparison.OrdinalIgnoreCase) &&
+                string.IsNullOrWhiteSpace(evidenceUrl))
+                throw new ArgumentException(
+                    "A verified certification must include supporting evidence.");
+
             CertificationId = certificationId;
             ProductId = productId;
             Type = type.Trim();
