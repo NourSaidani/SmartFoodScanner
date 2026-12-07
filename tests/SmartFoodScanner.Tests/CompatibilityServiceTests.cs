@@ -100,6 +100,20 @@ namespace SmartFoodScanner.Tests
         }
 
         [Fact]
+        public void AnalyzeProduct_MissingNutritionData_ReturnsNeedsVerification()
+        {
+            Product product = CreateProduct("Rice");
+            product.IsNutritionDataComplete = false;
+            product.IsDataComplete = false;
+
+            UserProfile user = new UserProfile("Test User");
+
+            Assert.Equal(
+                CompatibilityStatus.NeedsVerification,
+                _service.AnalyzeProduct(product, user));
+        }
+
+        [Fact]
         public void AnalyzeProduct_SuitableProduct_ReturnsCompatible()
         {
             Product product = CreateProduct("Rice");
