@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using SmartFoodScanner.API;
 using SmartFoodScanner.Core.Models;
 using SmartFoodScanner.Core.Services;
 
@@ -38,8 +39,26 @@ app.UseCors("Frontend");
 
 var manager = app.Services.GetRequiredService<ProductManager>();
 
-// Temporary in-memory profile storage
-var profiles = new List<UserProfile>();
+// Persist products and dietary profiles between API restarts.
+var dataDirectory = Path.Combine(app.Environment.ContentRootPath, "App_Data");
+Directory.CreateDirectory(dataDirectory);
+var productsPath = Path.Combine(dataDirectory, "products.json");
+var profilesPath = Path.Combine(dataDirectory, "profiles.json");
+
+foreach (var savedProduct in JsonDataStore.LoadList<Product>(productsPath))
+{
+    try
+    {
+        manager.AddProduct(savedProduct);
+    }
+    catch (ArgumentException)
+    {
+        // Ignore duplicate or invalid records; new writes remain validated.
+    }
+}
+
+var profiles = JsonDataStore.LoadList<UserProfile>(profilesPath);
+var nextProfileId = profiles.Count == 0 ? 1 : profiles.Max(p => p.UserId) + 1;
 
 // =====================================================
 // HOME / API STATUS
@@ -60,6 +79,17 @@ app.MapGet("/", () => Results.Ok(new
 app.MapGet("/api/products", () =>
 {
     return Results.Ok(manager.GetAllProducts());
+});
+
+app.MapGet("/api/products/search", (string? name, string? brand) =>
+{
+    if (!string.IsNullOrWhiteSpace(name))
+        return Results.Ok(manager.FindByName(name));
+
+    if (!string.IsNullOrWhiteSpace(brand))
+        return Results.Ok(manager.FindByBrand(brand));
+
+    return Results.BadRequest(new { error = "Provide a name or brand query." });
 });
 
 // GET PRODUCT BY BARCODE
@@ -109,9 +139,19 @@ app.MapPost("/api/products", (CreateProductRequest request) =>
             }
         }
 
-        product.IsDataComplete = true;
+        var nutritionValues = new[]
+        {
+            request.EnergyKcal, request.Proteins, request.Carbs,
+            request.Sugars, request.Fats, request.Salt
+        };
+
+        if (nutritionValues.Any(value => !double.IsFinite(value) || value < 0))
+            return Results.BadRequest(new { error = "Nutritional values must be finite, non-negative numbers." });
+
+        product.IsDataComplete = request.Ingredients != null && request.Ingredients.Count > 0;
 
         manager.AddProduct(product);
+        JsonDataStore.SaveList(productsPath, manager.GetAllProducts());
 
         return Results.Created(
             $"/api/products/{product.Barcode}",
@@ -137,7 +177,7 @@ app.MapPost("/api/profiles", (CreateProfileRequest request) =>
     {
         var profile = new UserProfile(request.FullName)
         {
-            UserId = profiles.Count + 1,
+            UserId = nextProfileId++,
             Age = request.Age,
             DietType = request.DietType,
             IsVegetarian = request.IsVegetarian,
@@ -154,6 +194,7 @@ app.MapPost("/api/profiles", (CreateProfileRequest request) =>
                 request.DietaryRestrictions);
 
         profiles.Add(profile);
+        JsonDataStore.SaveList(profilesPath, profiles);
 
         return Results.Created(
             $"/api/profiles/{profile.UserId}",
@@ -172,6 +213,14 @@ app.MapPost("/api/profiles", (CreateProfileRequest request) =>
 app.MapGet("/api/profiles", () =>
 {
     return Results.Ok(profiles);
+});
+
+app.MapGet("/api/profiles/{userId:int}", (int userId) =>
+{
+    var profile = profiles.FirstOrDefault(p => p.UserId == userId);
+    return profile is null
+        ? Results.NotFound(new { error = "Dietary profile not found." })
+        : Results.Ok(profile);
 });
 
 // =====================================================
