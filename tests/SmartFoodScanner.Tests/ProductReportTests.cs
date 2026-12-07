@@ -29,6 +29,8 @@ namespace SmartFoodScanner.Tests
             product.Carbohydrates = 25;
             product.Sugar = 2;
             product.Fat = 2;
+            product.IsNutritionDataComplete = true;
+            product.IsDataComplete = true;
 
             UserProfile user = new UserProfile("Test User");
 
