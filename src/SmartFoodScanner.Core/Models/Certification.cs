@@ -81,10 +81,15 @@ namespace SmartFoodScanner.Core.Models
                     throw new ArgumentException(
                         "A verified certification must include the date it was checked.");
 
-                if (string.Equals(status, "Verified", StringComparison.OrdinalIgnoreCase) &&
-                    string.IsNullOrWhiteSpace(evidenceUrl))
-                    throw new ArgumentException(
-                        "A verified certification must include supporting evidence.");
+                if (string.Equals(status, "Verified", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (string.IsNullOrWhiteSpace(evidenceUrl) ||
+                        !Uri.TryCreate(evidenceUrl, UriKind.Absolute, out Uri? evidenceUri) ||
+                        (evidenceUri.Scheme != Uri.UriSchemeHttp &&
+                         evidenceUri.Scheme != Uri.UriSchemeHttps))
+                        throw new ArgumentException(
+                            "A verified certification must include a valid HTTP or HTTPS evidence URL.");
+                }
             }
 
             CertificationId = certificationId;
@@ -107,9 +112,9 @@ namespace SmartFoodScanner.Core.Models
             bool isVerified = false)
             : this(
                 0, 0, name, issuingOrganization,
-                isVerified ? "Verified" : "Declared",
+                isVerified ? "NeedsVerification" : "Declared",
                 description,
-                isVerified ? DateTime.UtcNow : null)
+                null)
         {
         }
     }
