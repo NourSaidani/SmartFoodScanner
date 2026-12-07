@@ -48,5 +48,7 @@ public class SampleDataTests
         Assert.Contains(profiles, p => p.DietType == "GlutenFree");
         Assert.Contains(profiles, p => p.DietType == "LowSugar");
         Assert.Contains(profiles, p => p.DietType == "Balanced");
+        Assert.Contains(profiles, p => p.DietType == "Vegetarian" && p.Allergies.Contains("peanuts"));
+        Assert.Contains(profiles, p => p.DietType == "Vegan" && p.Allergies.Contains("milk"));
     }
 }
