@@ -63,7 +63,7 @@ namespace SmartFoodScanner.Tests
 
             Assert.Equal(
                 CompatibilityStatus.Incompatible,
-                _service.AnalyzeProduct(product, user));
+                _service.AnalyzeProduct(product, user).Status));
         }
 
         [Fact]
@@ -76,7 +76,7 @@ namespace SmartFoodScanner.Tests
 
             Assert.Equal(
                 CompatibilityStatus.Incompatible,
-                _service.AnalyzeProduct(product, user));
+                _service.AnalyzeProduct(product, user).Status));
         }
 
         [Fact]
@@ -90,7 +90,7 @@ namespace SmartFoodScanner.Tests
 
             Assert.Equal(
                 CompatibilityStatus.Incompatible,
-                _service.AnalyzeProduct(product, user));
+                _service.AnalyzeProduct(product, user).Status));
         }
 
         [Fact]
@@ -104,7 +104,7 @@ namespace SmartFoodScanner.Tests
 
             Assert.Equal(
                 CompatibilityStatus.Incompatible,
-                _service.AnalyzeProduct(product, user));
+                _service.AnalyzeProduct(product, user).Status));
         }
 
         [Fact]
@@ -127,7 +127,7 @@ namespace SmartFoodScanner.Tests
 
             Assert.Equal(
                 CompatibilityStatus.Incompatible,
-                _service.AnalyzeProduct(product, user));
+                _service.AnalyzeProduct(product, user).Status));
         }
 
         [Fact]
@@ -140,7 +140,7 @@ namespace SmartFoodScanner.Tests
 
             Assert.Equal(
                 CompatibilityStatus.NeedsVerification,
-                _service.AnalyzeProduct(product, user));
+                _service.AnalyzeProduct(product, user).Status));
         }
 
         [Fact]
@@ -154,7 +154,7 @@ namespace SmartFoodScanner.Tests
 
             Assert.Equal(
                 CompatibilityStatus.NeedsVerification,
-                _service.AnalyzeProduct(product, user));
+                _service.AnalyzeProduct(product, user).Status));
         }
 
         [Fact]
@@ -165,7 +165,7 @@ namespace SmartFoodScanner.Tests
 
             Assert.Equal(
                 CompatibilityStatus.Compatible,
-                _service.AnalyzeProduct(product, user));
+                _service.AnalyzeProduct(product, user).Status));
         }
 
         [Fact]
@@ -178,7 +178,7 @@ namespace SmartFoodScanner.Tests
 
             Assert.Equal(
                 CompatibilityStatus.Incompatible,
-                _service.AnalyzeProduct(product, user));
+                _service.AnalyzeProduct(product, user).Status));
         }
 
         [Fact]
@@ -192,7 +192,7 @@ namespace SmartFoodScanner.Tests
 
             Assert.Equal(
                 CompatibilityStatus.Incompatible,
-                _service.AnalyzeProduct(product, user));
+                _service.AnalyzeProduct(product, user).Status));
         }
 
         [Fact]
@@ -205,7 +205,7 @@ namespace SmartFoodScanner.Tests
 
             Assert.Equal(
                 CompatibilityStatus.NeedsVerification,
-                _service.AnalyzeProduct(product, user));
+                _service.AnalyzeProduct(product, user).Status));
         }
 
         [Fact]
@@ -221,7 +221,7 @@ namespace SmartFoodScanner.Tests
 
             Assert.Equal(
                 CompatibilityStatus.Incompatible,
-                _service.AnalyzeProduct(product, user));
+                _service.AnalyzeProduct(product, user).Status));
         }
 
         [Fact]
@@ -237,7 +237,7 @@ namespace SmartFoodScanner.Tests
 
             Assert.Equal(
                 CompatibilityStatus.Incompatible,
-                _service.AnalyzeProduct(product, user));
+                _service.AnalyzeProduct(product, user).Status));
         }
 
         [Fact]
@@ -302,7 +302,7 @@ namespace SmartFoodScanner.Tests
 
             Assert.Equal(
                 CompatibilityStatus.Incompatible,
-                _service.AnalyzeProduct(product, user));
+                _service.AnalyzeProduct(product, user).Status));
         }
 
         [Fact]
@@ -311,7 +311,7 @@ namespace SmartFoodScanner.Tests
             UserProfile user = new UserProfile("Test User");
 
             Assert.Throws<ArgumentNullException>(
-                () => _service.AnalyzeProduct(null, user));
+                () => _service.AnalyzeProduct(null, user).Status);
         }
 
         [Fact]
@@ -320,7 +320,7 @@ namespace SmartFoodScanner.Tests
             Product product = CreateProduct("Rice");
 
             Assert.Throws<ArgumentNullException>(
-                () => _service.AnalyzeProduct(product, null));
+                () => _service.AnalyzeProduct(product, null).Status);
         }
     }
 }
