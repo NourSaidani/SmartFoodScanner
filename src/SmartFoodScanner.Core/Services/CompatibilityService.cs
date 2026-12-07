@@ -101,6 +101,14 @@ namespace SmartFoodScanner.Core.Services
                 warnings.Add(
                     "Product exceeds the LowSugar criterion (5g/100g).");
 
+            if (user.MaxSugar > 0 && product.Sugar > user.MaxSugar)
+                warnings.Add(
+                    $"Product sugar ({product.Sugar}g/100g) exceeds the profile limit ({user.MaxSugar}g/100g).");
+
+            if (user.MaxSalt > 0 && product.Salt > user.MaxSalt)
+                warnings.Add(
+                    $"Product salt ({product.Salt}g/100g) exceeds the profile limit ({user.MaxSalt}g/100g).");
+
             if (user.DietaryRestrictions.Any(r =>
                 string.Equals(r, "Balanced",
                     StringComparison.OrdinalIgnoreCase)))
