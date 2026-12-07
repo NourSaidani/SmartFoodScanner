@@ -22,41 +22,50 @@ namespace SmartFoodScanner.ConsoleApp
                 Console.WriteLine("================================");
                 Console.WriteLine("       SMART FOOD SCANNER");
                 Console.WriteLine("================================");
-                Console.WriteLine("1. Manage Products");
-                Console.WriteLine("2. Manage Dietary Profiles");
-                Console.WriteLine("3. Analyze a Food Product");
-                Console.WriteLine("4. Statistics and Reports");
-                Console.WriteLine("5. Compare Two Products");
-                Console.WriteLine("0. Exit");
+                Console.WriteLine("1. Ajouter un produit");
+                Console.WriteLine("2. Afficher tous les produits");
+                Console.WriteLine("3. Rechercher par code-barres");
+                Console.WriteLine("4. Rechercher par nom");
+                Console.WriteLine("5. Analyser selon un profil alimentaire");
+                Console.WriteLine("6. Afficher les produits incompatibles");
+                Console.WriteLine("7. Afficher les statistiques nutritionnelles");
+                Console.WriteLine("8. Comparer deux produits");
+                Console.WriteLine("0. Quitter");
                 Console.WriteLine("================================");
-
                 Console.Write("Choose an option: ");
 
-                switch (Console.ReadLine())
+                try
                 {
-                    case "1":
-                        ProductMenu();
-                        break;
-                    case "2":
-                        ProfileMenu();
-                        break;
-                    case "3":
-                        AnalyzeProduct();
-                        break;
-                    case "4":
-                        StatisticsMenu();
-                        break;
-                    case "5":
-                        CompareProducts();
-                        break;
-                    case "0":
-                        running = false;
-                        Console.WriteLine("Thank you for using SmartFoodScanner!");
-                        break;
-                    default:
-                        Console.WriteLine("Invalid option.");
-                        Pause();
-                        break;
+                    switch (Console.ReadLine())
+                    {
+                        case "1": AddProduct(); break;
+                        case "2": DisplayProducts(); break;
+                        case "3": SearchByBarcode(); break;
+                        case "4": SearchByName(); break;
+                        case "5": AnalyzeProduct(); break;
+                        case "6": DisplayIncompatibleProducts(); break;
+                        case "7": StatisticsMenu(); break;
+                        case "8": CompareProducts(); break;
+                        case "0":
+                            running = false;
+                            Console.WriteLine("Thank you for using SmartFoodScanner!");
+                            break;
+                        default:
+                            Console.WriteLine("Invalid option.");
+                            Pause();
+                            break;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Operation failed: {ex.Message}");
+                    Pause();
+                }
+                finally
+                {
+                    // Keep the main menu loop stable after every operation.
+                    if (running)
+                        Console.WriteLine("Returning to the main menu...");
                 }
             }
         }
@@ -448,6 +457,52 @@ namespace SmartFoodScanner.ConsoleApp
 
             foreach (string line in report)
                 Console.WriteLine(line);
+
+            Pause();
+        }
+
+        // DISPLAY PRODUCTS INCOMPATIBLE WITH A SELECTED PROFILE
+        static void DisplayIncompatibleProducts()
+        {
+            Console.Clear();
+            Console.WriteLine("===== INCOMPATIBLE PRODUCTS =====");
+
+            if (profiles.Count == 0 || manager.GetTotalProductCount() == 0)
+            {
+                Console.WriteLine("Products and dietary profiles are required.");
+                Pause();
+                return;
+            }
+
+            for (int i = 0; i < profiles.Count; i++)
+                Console.WriteLine($"{i + 1}. {profiles[i].FullName} ({profiles[i].DietType})");
+
+            int choice = ReadInt("Select profile: ", 1, profiles.Count);
+            UserProfile selectedProfile = profiles[choice - 1];
+
+            var incompatibleProducts = manager.GetAllProducts()
+                .Where(product => manager.CheckCompatibility(product, selectedProfile)
+                    == CompatibilityStatus.Incompatible)
+                .ToList();
+
+            Console.WriteLine($"\nProducts incompatible with {selectedProfile.FullName}:");
+
+            if (incompatibleProducts.Count == 0)
+            {
+                Console.WriteLine("No confirmed incompatible products found.");
+            }
+            else
+            {
+                foreach (var product in incompatibleProducts)
+                {
+                    Console.WriteLine($"- {product.Name} ({product.Barcode})");
+                    foreach (string line in manager.GenerateProductReport(product, selectedProfile)
+                        .Where(line => line.Contains("warning", StringComparison.OrdinalIgnoreCase) ||
+                                       line.Contains("may not", StringComparison.OrdinalIgnoreCase) ||
+                                       line.Contains("exceeds", StringComparison.OrdinalIgnoreCase)))
+                        Console.WriteLine($"  {line}");
+                }
+            }
 
             Pause();
         }
