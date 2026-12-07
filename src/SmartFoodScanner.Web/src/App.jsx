@@ -70,7 +70,27 @@ function App() {
     }
   }
 
-  useEffect(() => { loadDashboard(); }, []);
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([getProducts(), getProfiles(), getApiStatus()])
+      .then(([productData, profileData]) => {
+        if (cancelled) return;
+        setProducts(Array.isArray(productData) ? productData : []);
+        setProfiles(Array.isArray(profileData) ? profileData : []);
+        setApiOnline(true);
+        setError("");
+      })
+      .catch(err => {
+        if (!cancelled) {
+          setApiOnline(false);
+          setError(err.message || "Unable to load application data.");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, []);
 
   async function handleSearch(event) {
     event.preventDefault();
