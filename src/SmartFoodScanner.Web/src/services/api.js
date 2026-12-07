@@ -73,3 +73,7 @@ export function compareProducts(firstBarcode, secondBarcode, userId = null) {
         body: JSON.stringify({ firstBarcode, secondBarcode, userId }),
     });
 }
+
+export function getProfileCompatibility(userId) {
+    return request(`/api/profiles/${encodeURIComponent(userId)}/compatibility`);
+}
