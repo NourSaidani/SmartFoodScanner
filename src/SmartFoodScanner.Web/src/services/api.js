@@ -66,3 +66,10 @@ export function analyzeProduct(barcode, userId) {
         body: JSON.stringify({ barcode, userId }),
     });
 }
+
+export function compareProducts(firstBarcode, secondBarcode, userId = null) {
+    return request("/api/compare", {
+        method: "POST",
+        body: JSON.stringify({ firstBarcode, secondBarcode, userId }),
+    });
+}
