@@ -81,14 +81,26 @@ namespace SmartFoodScanner.Core.Services
             ArgumentNullException.ThrowIfNull(product);
             ArgumentNullException.ThrowIfNull(user);
 
-            return product.Ingredients
+            List<string> ingredientWarnings = (product.Ingredients ?? new List<Ingredient>())
                 .Where(i => i != null &&
                     !string.IsNullOrWhiteSpace(i.Name))
                 .Where(i => user.Allergies.Any(a =>
                     !string.IsNullOrWhiteSpace(a) &&
                     MatchesAllergy(i.Name, a.Trim())))
                 .Select(i => i.Name)
-                .Distinct()
+                .ToList();
+
+            List<string> traceWarnings = (product.TraceAllergens ?? new List<string>())
+                .Where(trace => !string.IsNullOrWhiteSpace(trace))
+                .Where(trace => user.Allergies.Any(a =>
+                    !string.IsNullOrWhiteSpace(a) &&
+                    MatchesAllergy(trace, a.Trim())))
+                .Select(trace => $"May contain traces of {trace.Trim()}")
+                .ToList();
+
+            return ingredientWarnings
+                .Concat(traceWarnings)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
         }
 
