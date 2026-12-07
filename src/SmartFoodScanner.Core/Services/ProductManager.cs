@@ -175,6 +175,23 @@ namespace SmartFoodScanner.Core.Services
 
             report.Add($"Compatibility: {status}");
 
+            report.Add("");
+            report.Add("----- DATA COMPLETENESS -----");
+
+            if (!product.IsNutritionDataComplete)
+                report.Add("- Missing verified nutritional values per 100g.");
+
+            if (product.Ingredients == null || product.Ingredients.Count == 0)
+                report.Add("- Ingredient list is missing.");
+
+            if (product.Certifications == null || product.Certifications.Count == 0)
+                report.Add("- No certification information provided.");
+
+            if (product.IsNutritionDataComplete &&
+                product.Ingredients != null && product.Ingredients.Count > 0 &&
+                product.Certifications != null && product.Certifications.Count > 0)
+                report.Add("- Available product information is complete.");
+
             List<string> allergenWarnings =
                 _compatibilityService.FindAllergenWarnings(product, user);
 
