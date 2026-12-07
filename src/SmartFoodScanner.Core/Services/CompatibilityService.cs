@@ -38,7 +38,7 @@ namespace SmartFoodScanner.Core.Services
         private static bool ContainsIngredient(
             Product product, string[] forbidden)
         {
-            return product.Ingredients.Any(i =>
+            return (product.Ingredients ?? new List<Ingredient>()).Any(i =>
                 i != null &&
                 !string.IsNullOrWhiteSpace(i.Name) &&
                 forbidden.Any(word =>
@@ -48,7 +48,8 @@ namespace SmartFoodScanner.Core.Services
 
         private static bool ContainsAnimalOrigin(Product product)
         {
-            return product.Ingredients.Any(i => i != null && i.IsAnimalOrigin);
+            return (product.Ingredients ?? new List<Ingredient>())
+                .Any(i => i != null && i.IsAnimalOrigin);
         }
 
         private static bool MatchesAllergy(string ingredientName, string allergy)
