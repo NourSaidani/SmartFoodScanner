@@ -347,7 +347,7 @@ namespace SmartFoodScanner.Tests
             UserProfile user = new UserProfile("Test User");
 
             Assert.Throws<ArgumentNullException>(
-                () => _service.AnalyzeProduct(null, user).Status);
+                () => _service.AnalyzeProduct(null!, user).Status);
         }
 
         [Fact]
@@ -356,7 +356,7 @@ namespace SmartFoodScanner.Tests
             Product product = CreateProduct("Rice");
 
             Assert.Throws<ArgumentNullException>(
-                () => _service.AnalyzeProduct(product, null).Status);
+                () => _service.AnalyzeProduct(product, null!).Status);
         }
     }
 }
