@@ -66,6 +66,18 @@ namespace SmartFoodScanner.Core.Services
                     StringComparison.OrdinalIgnoreCase));
         }
 
+        // Retrieve a product or throw a domain-specific exception.
+        public Product GetByBarcodeOrThrow(string barcode)
+        {
+            Product? product = FindByBarcode(barcode);
+
+            if (product == null)
+                throw new ProductNotFoundException(
+                    $"Product with barcode '{barcode}' was not found.");
+
+            return product;
+        }
+
         // 4. Search by name
         public List<Product> FindByName(string name)
         {
