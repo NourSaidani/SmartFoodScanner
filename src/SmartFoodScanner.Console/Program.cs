@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using SmartFoodScanner.Core.Data;
+using SmartFoodScanner.Core.Exceptions;
 using SmartFoodScanner.Core.Models;
 using SmartFoodScanner.Core.Services;
 
@@ -223,12 +224,18 @@ namespace SmartFoodScanner.ConsoleApp
 
                 Console.WriteLine("\nProduct added successfully!");
             }
+            catch (ArgumentException ex)
+            {
+                Console.WriteLine($"\nInvalid product: {ex.Message}");
+            }
             catch (Exception ex)
             {
                 Console.WriteLine($"\nUnable to add product: {ex.Message}");
             }
-
-            Pause();
+            finally
+            {
+                Pause();
+            }
         }
 
         static void DisplayProducts()
@@ -256,29 +263,43 @@ namespace SmartFoodScanner.ConsoleApp
 
         static void SearchByBarcode()
         {
-            string barcode = ReadRequired("Enter barcode: ");
-            var product = manager.FindByBarcode(barcode);
-
-            if (product == null)
-                Console.WriteLine("Product not found.");
-            else
+            try
+            {
+                string barcode = ReadRequired("Enter barcode: ");
+                Product product = manager.GetByBarcodeOrThrow(barcode);
                 DisplayProductDetails(product);
-
-            Pause();
+            }
+            catch (ProductNotFoundException ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
+            finally
+            {
+                Pause();
+            }
         }
 
         static void SearchByName()
         {
-            string name = ReadRequired("Enter product name: ");
-            var results = manager.FindByName(name);
+            try
+            {
+                string name = ReadRequired("Enter product name: ");
+                var results = manager.FindByName(name);
 
-            if (results.Count == 0)
-                Console.WriteLine("No matching products found.");
+                if (results.Count == 0)
+                    Console.WriteLine("No matching products found.");
 
-            foreach (var product in results)
-                DisplayProductDetails(product);
-
-            Pause();
+                foreach (var product in results)
+                    DisplayProductDetails(product);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Search failed: {ex.Message}");
+            }
+            finally
+            {
+                Pause();
+            }
         }
 
         static void DisplayProductDetails(Product product)
