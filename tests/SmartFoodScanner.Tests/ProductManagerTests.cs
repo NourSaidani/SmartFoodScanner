@@ -33,6 +33,18 @@ namespace SmartFoodScanner.Tests
         }
 
         [Fact]
+        public void AddProduct_NegativeProvidedNutrition_ThrowsException()
+        {
+            var product = new Product("Invalid Food", "Brand", "111222")
+            {
+                EnergyKcal = -10,
+                HasEnergyKcal = true
+            };
+
+            Assert.Throws<ArgumentException>(() => _manager.AddProduct(product));
+        }
+
+        [Fact]
         public void NutritionStatistics_IgnoreMissingValuesInsteadOfTreatingThemAsZero()
         {
             var incomplete = new Product("Incomplete", "Brand", "111111");
