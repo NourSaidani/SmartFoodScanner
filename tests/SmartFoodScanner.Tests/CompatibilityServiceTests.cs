@@ -27,6 +27,8 @@ namespace SmartFoodScanner.Tests
                     false,
                     false,
                     "Unknown"));
+            product.IsNutritionDataComplete = true;
+            product.IsDataComplete = true;
 
             return product;
         }
