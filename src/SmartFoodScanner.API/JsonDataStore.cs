@@ -20,11 +20,12 @@ public static class JsonDataStore
             return JsonSerializer.Deserialize<List<T>>(
                 File.ReadAllText(path), Options) ?? new List<T>();
         }
-        catch (JsonException)
+        catch (JsonException exception)
         {
-            // Keep the application available if a data file is malformed.
-            // The original file is deliberately not overwritten here.
-            return new List<T>();
+            // Never replace a malformed data file with a fresh seed catalog.
+            throw new InvalidDataException(
+                $"The data file '{path}' contains invalid JSON. Restore or repair it before restarting the API.",
+                exception);
         }
     }
 
