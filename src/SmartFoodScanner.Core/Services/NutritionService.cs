@@ -17,21 +17,13 @@ namespace SmartFoodScanner.Core.Services
     {
         private bool HasInvalidValues(Product product)
         {
-            return product.Sugar < 0 ||
-                   product.Fat < 0 ||
-                   product.Protein < 0 ||
-                   product.Calories < 0 ||
-                   product.Carbohydrates < 0 ||
-                   double.IsNaN(product.Sugar) ||
-                   double.IsNaN(product.Fat) ||
-                   double.IsNaN(product.Protein) ||
-                   double.IsNaN(product.Calories) ||
-                   double.IsNaN(product.Carbohydrates) ||
-                   double.IsInfinity(product.Sugar) ||
-                   double.IsInfinity(product.Fat) ||
-                   double.IsInfinity(product.Protein) ||
-                   double.IsInfinity(product.Calories) ||
-                   double.IsInfinity(product.Carbohydrates);
+            return
+                (product.HasSugars && (!double.IsFinite(product.Sugar) || product.Sugar < 0)) ||
+                (product.HasFats && (!double.IsFinite(product.Fat) || product.Fat < 0)) ||
+                (product.HasProteins && (!double.IsFinite(product.Protein) || product.Protein < 0)) ||
+                (product.HasEnergyKcal && (!double.IsFinite(product.Calories) || product.Calories < 0)) ||
+                (product.HasCarbs && (!double.IsFinite(product.Carbohydrates) || product.Carbohydrates < 0)) ||
+                (product.HasSalt && (!double.IsFinite(product.Salt) || product.Salt < 0));
         }
 
         public NutritionLevel EvaluateSugar(Product product)
