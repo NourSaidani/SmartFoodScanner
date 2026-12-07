@@ -78,8 +78,8 @@ public class CertificationTests
     public void Certification_LoadsLegacyJsonWithoutClaimingUnverifiedRecordsAreVerified(
         bool oldVerifiedFlag, string expectedStatus)
     {
-        string json = "{\"Name\":\"Halal\",\"Description\":\"Legacy evidence note\",\"IssuingOrganization\":\"Legacy Issuer\",\"IsVerified\":" +
-            oldVerifiedFlag.ToString().ToLowerInvariant() + "}";
+        string json = "[{\"Name\":\"Halal\",\"Description\":\"Legacy evidence note\",\"IssuingOrganization\":\"Legacy Issuer\",\"IsVerified\":" +
+            oldVerifiedFlag.ToString().ToLowerInvariant() + "}]";
 
         var restored = JsonSerializer.Deserialize<Certification[]>(json);
 
