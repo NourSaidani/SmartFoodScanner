@@ -17,19 +17,22 @@ namespace SmartFoodScanner.Core.Services
     {
         private static readonly string[] VeganForbidden =
         {
-            "milk", "egg", "honey", "gelatin", "meat",
-            "butter", "cheese", "cream", "whey", "casein"
+            "milk", "lait", "egg", "oeuf", "œuf", "honey", "miel",
+            "gelatin", "gélatine", "meat", "viande", "butter", "beurre",
+            "cheese", "fromage", "cream", "crème", "whey", "petit-lait",
+            "casein", "caséine"
         };
 
         private static readonly string[] VegetarianForbidden =
         {
-            "meat", "gelatin", "fish", "chicken",
-            "beef", "pork", "seafood"
+            "meat", "viande", "gelatin", "gélatine", "fish", "poisson",
+            "chicken", "poulet", "beef", "boeuf", "bœuf", "pork", "porc",
+            "seafood", "fruits de mer"
         };
 
         private static readonly string[] GlutenSources =
         {
-            "wheat", "barley", "rye", "gluten"
+            "wheat", "blé", "barley", "orge", "rye", "seigle", "gluten"
         };
 
         private static bool ContainsIngredient(
@@ -41,6 +44,34 @@ namespace SmartFoodScanner.Core.Services
                 forbidden.Any(word =>
                     i.Name.Contains(word,
                         StringComparison.OrdinalIgnoreCase)));
+        }
+
+        private static bool ContainsAnimalOrigin(Product product)
+        {
+            return product.Ingredients.Any(i => i != null && i.IsAnimalOrigin);
+        }
+
+        private static bool MatchesAllergy(string ingredientName, string allergy)
+        {
+            if (ingredientName.Contains(allergy, StringComparison.OrdinalIgnoreCase) ||
+                allergy.Contains(ingredientName, StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            string[][] synonymGroups =
+            {
+                new[] { "milk", "lait", "dairy", "protéines de lait" },
+                new[] { "peanut", "peanuts", "arachide", "arachides" },
+                new[] { "celery", "céleri" },
+                new[] { "wheat", "blé", "gluten", "farine de blé" },
+                new[] { "egg", "eggs", "oeuf", "œuf" },
+                new[] { "fish", "poisson" },
+                new[] { "soy", "soja" },
+                new[] { "sesame", "sésame" }
+            };
+
+            return synonymGroups.Any(group =>
+                group.Any(term => ingredientName.Contains(term, StringComparison.OrdinalIgnoreCase)) &&
+                group.Any(term => allergy.Contains(term, StringComparison.OrdinalIgnoreCase)));
         }
 
         // Detect allergens
@@ -55,8 +86,7 @@ namespace SmartFoodScanner.Core.Services
                     !string.IsNullOrWhiteSpace(i.Name))
                 .Where(i => user.Allergies.Any(a =>
                     !string.IsNullOrWhiteSpace(a) &&
-                    i.Name.Contains(a.Trim(),
-                        StringComparison.OrdinalIgnoreCase)))
+                    MatchesAllergy(i.Name, a.Trim())))
                 .Select(i => i.Name)
                 .Distinct()
                 .ToList();
@@ -81,7 +111,9 @@ namespace SmartFoodScanner.Core.Services
                     string.Equals(r, "Vegetarian",
                         StringComparison.OrdinalIgnoreCase));
 
-            if (vegan && ContainsIngredient(product, VeganForbidden))
+            if (vegan &&
+                (ContainsIngredient(product, VeganForbidden) ||
+                 ContainsAnimalOrigin(product)))
                 warnings.Add("Product may not be vegan.");
 
             if (vegetarian &&
