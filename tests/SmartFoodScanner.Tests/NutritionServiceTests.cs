@@ -28,6 +28,12 @@ namespace SmartFoodScanner.Tests
             product.Protein = protein;
             product.Calories = calories;
             product.IsNutritionDataComplete = true;
+            product.HasEnergyKcal = true;
+            product.HasProteins = true;
+            product.HasCarbs = true;
+            product.HasSugars = true;
+            product.HasFats = true;
+            product.HasSalt = true;
 
             return product;
         }
@@ -100,6 +106,7 @@ namespace SmartFoodScanner.Tests
         {
             Product product = CreateProduct();
             product.IsNutritionDataComplete = false;
+            product.HasFats = false;
 
             Assert.Equal("N/A", _service.GetNutritionGrade(product));
             Assert.Contains("Insufficient data",
@@ -111,6 +118,7 @@ namespace SmartFoodScanner.Tests
         {
             Product product = CreateProduct();
             product.IsNutritionDataComplete = false;
+            product.HasSugars = false;
 
             Assert.Equal(
                 NutritionLevel.Unknown,
