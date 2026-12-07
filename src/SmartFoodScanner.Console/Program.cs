@@ -378,15 +378,18 @@ namespace SmartFoodScanner.ConsoleApp
             {
                 case 1:
                     profile.DietType = "Balanced";
+                    profile.DietaryRestrictions.Add("Balanced");
                     break;
                 case 2:
                     profile.DietType = "Vegetarian";
                     profile.IsVegetarian = true;
+                    profile.DietaryRestrictions.Add("Vegetarian");
                     break;
                 case 3:
                     profile.DietType = "Vegan";
                     profile.IsVegan = true;
                     profile.IsVegetarian = true;
+                    profile.DietaryRestrictions.Add("Vegan");
                     break;
                 case 4:
                     profile.DietType = "GlutenFree";
