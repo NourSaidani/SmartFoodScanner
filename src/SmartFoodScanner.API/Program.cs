@@ -106,10 +106,23 @@ foreach (UserProfile sampleProfile in SampleData.CreateProfiles())
         }
     }
 
-    existing.IsVegetarian |= sampleProfile.IsVegetarian;
-    existing.IsVegan |= sampleProfile.IsVegan;
+    if (sampleProfile.IsVegetarian && !existing.IsVegetarian)
+    {
+        existing.IsVegetarian = true;
+        profilesChanged = true;
+    }
+
+    if (sampleProfile.IsVegan && !existing.IsVegan)
+    {
+        existing.IsVegan = true;
+        profilesChanged = true;
+    }
+
     if (string.IsNullOrWhiteSpace(existing.DietType))
+    {
         existing.DietType = sampleProfile.DietType;
+        profilesChanged = true;
+    }
 }
 
 if (profilesChanged)
