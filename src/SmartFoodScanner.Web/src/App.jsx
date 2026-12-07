@@ -132,7 +132,7 @@ function App() {
         Salt: optionalNumber(productForm.salt),
         Ingredients: productForm.ingredients.split(",").map(x => x.trim()).filter(Boolean)
           .map(name => ({ Name: name, IsAllergen: false, IsAnimalOrigin: false, OriginStatus: "Unknown" })),
-        Certifications: productForm.certifications.split("\\n")
+        Certifications: productForm.certifications.split(/\r?\n/)
           .map(line => line.split("|").map(part => part.trim()))
           .filter(parts => parts.length === 3 && parts.every(Boolean))
           .map(([Name, Description, IssuingOrganization]) => ({ Name, Description, IssuingOrganization })),
