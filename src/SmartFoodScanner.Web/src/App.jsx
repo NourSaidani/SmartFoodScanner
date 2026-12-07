@@ -1,53 +1,86 @@
-﻿import { useEffect, useState } from "react";
-import { getProducts, getProfiles, getProductByBarcode } from "./services/api";
+import { useEffect, useState } from "react";
+import {
+  analyzeProduct,
+  createProduct,
+  createProfile,
+  getProducts,
+  getProfiles,
+  getProductByBarcode,
+  getApiStatus,
+} from "./services/api";
 import "./App.css";
+
+const navigation = [
+  { name: "Overview", icon: "▦" },
+  { name: "Product Scanner", icon: "⌕" },
+  { name: "Products", icon: "▤" },
+  { name: "Dietary Profiles", icon: "♙" },
+  { name: "Analysis", icon: "◫" },
+];
+
+const emptyProduct = {
+  name: "", brand: "", barcode: "", category: "",
+  energyKcal: "0", proteins: "0", carbs: "0",
+  sugars: "0", fats: "0", salt: "0", ingredients: "",
+};
+
+const emptyProfile = {
+  fullName: "", age: "18", dietType: "Balanced",
+  isVegetarian: false, isVegan: false, maxSugar: "25",
+  maxSalt: "5", allergies: "", dietaryRestrictions: "",
+};
+
+function field(item, lower, upper) {
+  return item?.[lower] ?? item?.[upper] ?? "";
+}
 
 function App() {
   const [products, setProducts] = useState([]);
   const [profiles, setProfiles] = useState([]);
+  const [activePage, setActivePage] = useState("Overview");
+  const [loading, setLoading] = useState(true);
+  const [apiOnline, setApiOnline] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [barcode, setBarcode] = useState("");
   const [selectedProduct, setSelectedProduct] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [searching, setSearching] = useState(false);
-  const [error, setError] = useState("");
-  const [apiOnline, setApiOnline] = useState(false);
-  const [activePage, setActivePage] = useState("Overview");
+  const [productForm, setProductForm] = useState(emptyProduct);
+  const [profileForm, setProfileForm] = useState(emptyProfile);
+  const [saving, setSaving] = useState(false);
+  const [analysisBarcode, setAnalysisBarcode] = useState("");
+  const [analysisProfile, setAnalysisProfile] = useState("");
+  const [analysis, setAnalysis] = useState(null);
+  const [analyzing, setAnalyzing] = useState(false);
 
   async function loadDashboard() {
     setLoading(true);
+    setError("");
     try {
-      const [productData, profileData] = await Promise.all([
-        getProducts(),
-        getProfiles()
-      ]);
-
+      const [productData, profileData] = await Promise.all([getProducts(), getProfiles()]);
       setProducts(Array.isArray(productData) ? productData : []);
       setProfiles(Array.isArray(profileData) ? profileData : []);
+      await getApiStatus();
       setApiOnline(true);
-      setError("");
     } catch (err) {
       setApiOnline(false);
-      setError(err.message || "Unable to connect to the API.");
+      setError(err.message || "Unable to load application data.");
     } finally {
       setLoading(false);
     }
   }
 
-  useEffect(() => {
-    loadDashboard();
-  }, []);
+  useEffect(() => { loadDashboard(); }, []);
 
   async function handleSearch(event) {
     event.preventDefault();
     if (!barcode.trim()) return;
-
     setSearching(true);
     setError("");
+    setNotice("");
     setSelectedProduct(null);
-
     try {
-      const result = await getProductByBarcode(barcode.trim());
-      setSelectedProduct(result);
+      setSelectedProduct(await getProductByBarcode(barcode.trim()));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -55,47 +88,103 @@ function App() {
     }
   }
 
-  const navigation = [
-    { name: "Overview", icon: "▦" },
-    { name: "Product Scanner", icon: "⌕" },
-    { name: "Products", icon: "▤" },
-    { name: "Dietary Profiles", icon: "♙" },
-    { name: "Analysis", icon: "◫" },
-  ];
+  async function handleCreateProduct(event) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      const payload = {
+        Name: productForm.name.trim(),
+        Brand: productForm.brand.trim(),
+        Barcode: productForm.barcode.trim(),
+        Category: productForm.category.trim() || "Uncategorized",
+        EnergyKcal: Number(productForm.energyKcal),
+        Proteins: Number(productForm.proteins),
+        Carbs: Number(productForm.carbs),
+        Sugars: Number(productForm.sugars),
+        Fats: Number(productForm.fats),
+        Salt: Number(productForm.salt),
+        Ingredients: productForm.ingredients.split(",").map(x => x.trim()).filter(Boolean)
+          .map(name => ({ Name: name, IsAllergen: false, IsAnimalOrigin: false, OriginStatus: "Unknown" })),
+      };
+      await createProduct(payload);
+      setProductForm(emptyProduct);
+      setNotice("Product added successfully.");
+      await loadDashboard();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleCreateProfile(event) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      const payload = {
+        FullName: profileForm.fullName.trim(),
+        Age: Number(profileForm.age),
+        DietType: profileForm.dietType,
+        IsVegetarian: profileForm.isVegetarian || profileForm.isVegan,
+        IsVegan: profileForm.isVegan,
+        MaxSugar: Number(profileForm.maxSugar),
+        MaxSalt: Number(profileForm.maxSalt),
+        Allergies: profileForm.allergies.split(",").map(x => x.trim()).filter(Boolean),
+        DietaryRestrictions: profileForm.dietaryRestrictions.split(",").map(x => x.trim()).filter(Boolean),
+      };
+      await createProfile(payload);
+      setProfileForm(emptyProfile);
+      setNotice("Dietary profile created successfully.");
+      await loadDashboard();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleAnalysis(event) {
+    event.preventDefault();
+    if (!analysisBarcode.trim() || !analysisProfile) return;
+    setAnalyzing(true);
+    setError("");
+    setAnalysis(null);
+    try {
+      setAnalysis(await analyzeProduct(analysisBarcode.trim(), Number(analysisProfile)));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setAnalyzing(false);
+    }
+  }
+
+  const pageTitle = activePage === "Overview" ? "Good to see you." : activePage;
 
   return (
     <div className="app-shell">
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-icon">S</div>
-          <div>
-            <h2>SmartFood<span>Scanner</span></h2>
-            <small>FOOD INTELLIGENCE</small>
-          </div>
+          <div><h2>SmartFood<span>Scanner</span></h2><small>FOOD INTELLIGENCE</small></div>
         </div>
-
         <div className="nav-label">WORKSPACE</div>
         <nav>
-          {navigation.map((item) => (
-            <button
-              key={item.name}
-              className={`nav-item ${activePage === item.name ? "active" : ""}`}
-              onClick={() => setActivePage(item.name)}
-            >
-              <span className="nav-icon">{item.icon}</span>
-              {item.name}
+          {navigation.map(item => (
+            <button key={item.name} className={`nav-item ${activePage === item.name ? "active" : ""}`}
+              onClick={() => { setActivePage(item.name); setError(""); setNotice(""); }}>
+              <span className="nav-icon">{item.icon}</span>{item.name}
               {activePage === item.name && <span className="nav-indicator" />}
             </button>
           ))}
         </nav>
-
         <div className="sidebar-bottom">
           <div className="api-status">
             <span className={`status-dot ${apiOnline ? "online" : "offline"}`} />
-            <div>
-              <strong>Backend API</strong>
-              <small>{apiOnline ? "Connected" : "Disconnected"}</small>
-            </div>
+            <div><strong>Backend API</strong><small>{apiOnline ? "Connected" : "Disconnected"}</small></div>
           </div>
           <div className="sidebar-footer">SMARTFOODSCANNER · 2026</div>
         </div>
@@ -106,8 +195,7 @@ function App() {
           <div className="breadcrumb">Workspace <span>/</span> {activePage}</div>
           <div className="topbar-right">
             <span className={`connection-label ${apiOnline ? "connected" : ""}`}>
-              <span className="status-dot" />
-              {apiOnline ? "System operational" : "API unavailable"}
+              <span className="status-dot" />{apiOnline ? "System operational" : "API unavailable"}
             </span>
             <div className="avatar">N</div>
           </div>
@@ -115,141 +203,122 @@ function App() {
 
         <div className="page-content">
           <section className="welcome-section">
-            <div>
-              <div className="eyebrow">YOUR FOOD INTELLIGENCE PLATFORM</div>
-              <h1>{activePage === "Overview" ? "Good to see you." : activePage}</h1>
-              <p>
-                Understand what goes into your food. Make smarter choices.
-              </p>
-            </div>
-            <button className="refresh-button" onClick={loadDashboard}>
-              ↻ <span>Refresh data</span>
-            </button>
+            <div><div className="eyebrow">YOUR FOOD INTELLIGENCE PLATFORM</div>
+              <h1>{pageTitle}</h1><p>Understand what goes into your food. Make smarter choices.</p></div>
+            <button className="refresh-button" onClick={loadDashboard}>↻ <span>Refresh data</span></button>
           </section>
 
-          {error && (
-            <div className="error-banner">
-              <span>!</span> {error}
+          {error && <div className="error-banner" role="alert"><span>!</span>{error}</div>}
+          {notice && <div className="success-banner" role="status">{notice}</div>}
+
+          {activePage === "Overview" && (
+            <>
+              <section className="stats-grid">
+                <Stat label="REGISTERED PRODUCTS" value={loading ? "—" : products.length} caption="Products in your database" icon="▤" tone="purple" />
+                <Stat label="DIETARY PROFILES" value={loading ? "—" : profiles.length} caption="Personalized user profiles" icon="♙" tone="blue" />
+                <Stat label="API STATUS" value={loading ? "..." : apiOnline ? "Online" : "Offline"} caption="ASP.NET Core · Port 5165" icon="⌁" tone="green" />
+              </section>
+              <Scanner barcode={barcode} setBarcode={setBarcode} onSubmit={handleSearch} searching={searching} selectedProduct={selectedProduct} />
+              <ProductList products={products.slice(0, 5)} loading={loading} />
+            </>
+          )}
+
+          {activePage === "Product Scanner" && (
+            <Scanner barcode={barcode} setBarcode={setBarcode} onSubmit={handleSearch} searching={searching} selectedProduct={selectedProduct} />
+          )}
+
+          {activePage === "Products" && (
+            <div className="workspace-grid">
+              <section className="content-panel">
+                <PanelTitle eyebrow="PRODUCT LIBRARY" title="Registered products" />
+                <ProductList products={products} loading={loading} />
+              </section>
+              <section className="content-panel">
+                <PanelTitle eyebrow="DATABASE" title="Add a product" />
+                <form className="data-form" onSubmit={handleCreateProduct}>
+                  <label>Product name<input required value={productForm.name} onChange={e => setProductForm({...productForm,name:e.target.value})} /></label>
+                  <label>Brand<input required value={productForm.brand} onChange={e => setProductForm({...productForm,brand:e.target.value})} /></label>
+                  <label>Barcode<input required value={productForm.barcode} onChange={e => setProductForm({...productForm,barcode:e.target.value})} /></label>
+                  <label>Category<input value={productForm.category} onChange={e => setProductForm({...productForm,category:e.target.value})} /></label>
+                  <div className="form-grid">
+                    {["energyKcal","proteins","carbs","sugars","fats","salt"].map((key,i) => <label key={key}>{["Energy kcal","Protein (g)","Carbs (g)","Sugar (g)","Fat (g)","Salt (g)"][i]}<input type="number" min="0" step="0.01" value={productForm[key]} onChange={e => setProductForm({...productForm,[key]:e.target.value})} /></label>)}
+                  </div>
+                  <label>Ingredients (comma separated)<textarea value={productForm.ingredients} onChange={e => setProductForm({...productForm,ingredients:e.target.value})} placeholder="Water, sugar, wheat..." rows="3" /></label>
+                  <button className="primary-action" disabled={saving}>{saving ? "Saving..." : "Add product"}</button>
+                </form>
+              </section>
             </div>
           )}
 
-          <section className="stats-grid">
-            <div className="stat-card">
-              <div className="stat-top">
-                <span>REGISTERED PRODUCTS</span>
-                <div className="stat-icon purple">▤</div>
-              </div>
-              <div className="stat-value">{loading ? "—" : products.length}</div>
-              <div className="stat-caption">Products in your database</div>
-            </div>
-
-            <div className="stat-card">
-              <div className="stat-top">
-                <span>DIETARY PROFILES</span>
-                <div className="stat-icon blue">♙</div>
-              </div>
-              <div className="stat-value">{loading ? "—" : profiles.length}</div>
-              <div className="stat-caption">Personalized user profiles</div>
-            </div>
-
-            <div className="stat-card">
-              <div className="stat-top">
-                <span>API STATUS</span>
-                <div className="stat-icon green">⌁</div>
-              </div>
-              <div className="stat-value status-value">
-                {loading ? "..." : apiOnline ? "Online" : "Offline"}
-              </div>
-              <div className="stat-caption">ASP.NET Core · Port 5165</div>
-            </div>
-          </section>
-
-          <section className="scanner-section">
-            <div className="section-heading">
-              <div>
-                <div className="eyebrow">PRODUCT INTELLIGENCE</div>
-                <h2>Discover what's inside.</h2>
-                <p>Search for a product using its barcode.</p>
-              </div>
-              <div className="scanner-decoration">⌕</div>
-            </div>
-
-            <form className="search-form" onSubmit={handleSearch}>
-              <span className="search-icon">⌕</span>
-              <input
-                type="text"
-                value={barcode}
-                onChange={(e) => setBarcode(e.target.value)}
-                placeholder="Enter a product barcode..."
-              />
-              <button type="submit" disabled={searching || !barcode.trim()}>
-                {searching ? "Searching..." : "Find product →"}
-              </button>
-            </form>
-
-            {selectedProduct && (
-              <div className="product-result">
-                <div>
-                  <span className="result-label">PRODUCT FOUND</span>
-                  <h3>{selectedProduct.name || selectedProduct.Name}</h3>
-                  <p>
-                    {selectedProduct.brand || selectedProduct.Brand || "Unknown brand"}
-                    {" · "}
-                    {selectedProduct.barcode || selectedProduct.Barcode}
-                  </p>
-                </div>
-                <div className="result-category">
-                  {selectedProduct.category || selectedProduct.Category || "Uncategorized"}
-                </div>
-              </div>
-            )}
-          </section>
-
-          <section className="products-section">
-            <div className="section-title-row">
-              <div>
-                <div className="eyebrow">YOUR DATABASE</div>
-                <h2>Recent products</h2>
-              </div>
-              <button className="text-button" onClick={() => setActivePage("Products")}>
-                View all →
-              </button>
-            </div>
-
-            {loading ? (
-              <div className="empty-state">Loading your products...</div>
-            ) : products.length === 0 ? (
-              <div className="empty-state">
-                <div className="empty-icon">▤</div>
-                <h3>Your product library is empty</h3>
-                <p>Products will appear here once they are added to your database.</p>
-              </div>
-            ) : (
-              <div className="product-list">
-                {products.slice(0, 5).map((product, index) => (
-                  <div className="product-row" key={product.barcode || product.Barcode || index}>
-                    <div className="product-symbol">P</div>
-                    <div className="product-info">
-                      <strong>{product.name || product.Name}</strong>
-                      <span>{product.brand || product.Brand || "Unknown brand"}</span>
-                    </div>
-                    <span className="product-barcode">
-                      {product.barcode || product.Barcode}
-                    </span>
+          {activePage === "Dietary Profiles" && (
+            <div className="workspace-grid">
+              <section className="content-panel">
+                <PanelTitle eyebrow="PERSONALIZATION" title="Dietary profiles" />
+                {profiles.length === 0 ? <div className="empty-state">No profiles created yet.</div> :
+                  <div className="product-list">{profiles.map(p => <div className="product-row" key={field(p,"userId","UserId")}>
+                    <div className="product-symbol">U</div><div className="product-info"><strong>{field(p,"fullName","FullName")}</strong><span>{field(p,"dietType","DietType")} · {field(p,"age","Age")} years</span></div>
+                    <span className="product-barcode">#{field(p,"userId","UserId")}</span>
+                  </div>)}</div>}
+              </section>
+              <section className="content-panel">
+                <PanelTitle eyebrow="NEW PROFILE" title="Create a profile" />
+                <form className="data-form" onSubmit={handleCreateProfile}>
+                  <label>Full name<input required value={profileForm.fullName} onChange={e => setProfileForm({...profileForm,fullName:e.target.value})} /></label>
+                  <label>Age<input required type="number" min="1" max="120" value={profileForm.age} onChange={e => setProfileForm({...profileForm,age:e.target.value})} /></label>
+                  <label>Diet type<select value={profileForm.dietType} onChange={e => setProfileForm({...profileForm,dietType:e.target.value})}><option>Balanced</option><option>Vegetarian</option><option>Vegan</option><option>Other</option></select></label>
+                  <div className="form-grid">
+                    <label>Maximum sugar (g)<input type="number" min="0" step="0.1" value={profileForm.maxSugar} onChange={e => setProfileForm({...profileForm,maxSugar:e.target.value})} /></label>
+                    <label>Maximum salt (g)<input type="number" min="0" step="0.1" value={profileForm.maxSalt} onChange={e => setProfileForm({...profileForm,maxSalt:e.target.value})} /></label>
                   </div>
-                ))}
-              </div>
-            )}
-          </section>
+                  <label>Allergies (comma separated)<input value={profileForm.allergies} onChange={e => setProfileForm({...profileForm,allergies:e.target.value})} placeholder="Peanuts, milk..." /></label>
+                  <label>Dietary restrictions (comma separated)<input value={profileForm.dietaryRestrictions} onChange={e => setProfileForm({...profileForm,dietaryRestrictions:e.target.value})} placeholder="GlutenFree, LowSugar..." /></label>
+                  <label className="check-line"><input type="checkbox" checked={profileForm.isVegetarian} onChange={e => setProfileForm({...profileForm,isVegetarian:e.target.checked})} /> Vegetarian</label>
+                  <label className="check-line"><input type="checkbox" checked={profileForm.isVegan} onChange={e => setProfileForm({...profileForm,isVegan:e.target.checked,isVegetarian:e.target.checked || profileForm.isVegetarian})} /> Vegan</label>
+                  <button className="primary-action" disabled={saving}>{saving ? "Saving..." : "Create profile"}</button>
+                </form>
+              </section>
+            </div>
+          )}
 
-          <footer className="main-footer">
-            <span>SmartFoodScanner</span>
-            <span>Food transparency starts with knowledge.</span>
-          </footer>
+          {activePage === "Analysis" && (
+            <section className="content-panel analysis-panel">
+              <PanelTitle eyebrow="FOOD INTELLIGENCE" title="Analyze product compatibility" />
+              <p className="panel-description">Choose a registered product and a dietary profile to generate a nutrition and compatibility report.</p>
+              <form className="analysis-form" onSubmit={handleAnalysis}>
+                <label>Product barcode<input required value={analysisBarcode} onChange={e => setAnalysisBarcode(e.target.value)} placeholder="Enter product barcode" /></label>
+                <label>Dietary profile<select required value={analysisProfile} onChange={e => setAnalysisProfile(e.target.value)}><option value="">Select a profile</option>{profiles.map(p => <option key={field(p,"userId","UserId")} value={field(p,"userId","UserId")}>{field(p,"fullName","FullName")} — {field(p,"dietType","DietType")}</option>)}</select></label>
+                <button className="primary-action" disabled={analyzing || profiles.length===0}>{analyzing ? "Analyzing..." : "Generate analysis"}</button>
+              </form>
+              {analysis && <div className="analysis-result">
+                <div className="result-heading"><div><span className="result-label">ANALYSIS REPORT</span><h2>{analysis.product || analysis.Product}</h2></div><span className="grade-pill">Grade {analysis.nutritionGrade || analysis.NutritionGrade || "N/A"}</span></div>
+                <p><strong>Nutrition:</strong> {analysis.nutritionalAssessment || analysis.NutritionalAssessment}</p>
+                <p><strong>Compatibility:</strong> {analysis.compatibility || analysis.Compatibility}</p>
+                <h3>Detailed report</h3><ul>{(analysis.report || analysis.Report || []).map((line,i)=><li key={i}>{line}</li>)}</ul>
+              </div>}
+            </section>
+          )}
+
+          <footer className="main-footer"><span>SmartFoodScanner</span><span>Food transparency starts with knowledge.</span></footer>
         </div>
       </main>
     </div>
   );
+}
+
+function Stat({label,value,caption,icon,tone}) {
+  return <div className="stat-card"><div className="stat-top"><span>{label}</span><div className={`stat-icon ${tone}`}>{icon}</div></div><div className="stat-value">{value}</div><div className="stat-caption">{caption}</div></div>;
+}
+function PanelTitle({eyebrow,title}) { return <div className="section-title-row"><div><div className="eyebrow">{eyebrow}</div><h2>{title}</h2></div></div>; }
+function ProductList({products,loading}) {
+  if (loading) return <div className="empty-state">Loading products...</div>;
+  if (!products.length) return <div className="empty-state"><div className="empty-icon">▤</div><h3>Your product library is empty</h3><p>Add a product to start scanning and analyzing.</p></div>;
+  return <div className="product-list">{products.map((p,i)=><div className="product-row" key={field(p,"barcode","Barcode") || i}><div className="product-symbol">P</div><div className="product-info"><strong>{field(p,"name","Name")}</strong><span>{field(p,"brand","Brand")} · {field(p,"category","Category")}</span></div><span className="product-barcode">{field(p,"barcode","Barcode")}</span></div>)}</div>;
+}
+function Scanner({barcode,setBarcode,onSubmit,searching,selectedProduct}) {
+  return <section className="scanner-section"><div className="section-heading"><div><div className="eyebrow">PRODUCT INTELLIGENCE</div><h2>Discover what's inside.</h2><p>Search for a product using its barcode.</p></div><div className="scanner-decoration">⌕</div></div>
+    <form className="search-form" onSubmit={onSubmit}><span className="search-icon">⌕</span><input required value={barcode} onChange={e=>setBarcode(e.target.value)} placeholder="Enter a product barcode..." /><button disabled={searching || !barcode.trim()}>{searching ? "Searching..." : "Find product →"}</button></form>
+    {selectedProduct && <div className="product-result"><div><span className="result-label">PRODUCT FOUND</span><h3>{field(selectedProduct,"name","Name")}</h3><p>{field(selectedProduct,"brand","Brand")} · {field(selectedProduct,"barcode","Barcode")}</p></div><div className="result-category">{field(selectedProduct,"category","Category") || "Uncategorized"}</div></div>}
+  </section>;
 }
 
 export default App;
