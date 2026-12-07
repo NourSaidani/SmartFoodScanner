@@ -27,6 +27,7 @@ namespace SmartFoodScanner.Tests
             product.Fat = fat;
             product.Protein = protein;
             product.Calories = calories;
+            product.IsNutritionDataComplete = true;
 
             return product;
         }
