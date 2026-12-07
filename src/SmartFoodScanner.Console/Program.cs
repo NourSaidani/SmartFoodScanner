@@ -168,7 +168,7 @@ namespace SmartFoodScanner.ConsoleApp
 
                 for (int i = 0; i < certificationCount; i++)
                 {
-                    Console.WriteLine($"\\n--- Certification {i + 1} ---");
+                    Console.WriteLine($"\n--- Certification {i + 1} ---");
                     string certificationName = ReadRequired("Certification name: ");
                     string description = ReadRequired("Description: ");
                     string issuer = ReadRequired("Issuing organization: ");
