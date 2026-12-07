@@ -163,11 +163,23 @@ app.MapPost("/api/products", (CreateProductRequest request) =>
         {
             foreach (var item in request.Certifications)
             {
+                string type = item.Type ?? item.Name ?? "Unspecified";
+                string issuer = item.Issuer ?? item.IssuingOrganization ?? "Unspecified";
+                string status = item.Status ??
+                    (item.IsVerified ? "Verified" : "Declared");
+                DateTime? checkedAt = item.CheckedAt ??
+                    (string.Equals(status, "Verified", StringComparison.OrdinalIgnoreCase)
+                        ? DateTime.UtcNow
+                        : null);
+
                 product.Certifications.Add(new Certification(
-                    item.Name,
-                    item.Description,
-                    item.IssuingOrganization,
-                    item.IsVerified));
+                    item.CertificationId ?? product.Certifications.Count + 1,
+                    0,
+                    type,
+                    issuer,
+                    status,
+                    item.EvidenceUrl ?? item.Description ?? string.Empty,
+                    checkedAt));
             }
         }
 
@@ -192,6 +204,8 @@ app.MapPost("/api/products", (CreateProductRequest request) =>
             product.Ingredients.Count > 0;
 
         manager.AddProduct(product);
+        foreach (Certification certification in product.Certifications)
+            certification.ProductId = product.Id;
         JsonDataStore.SaveList(productsPath, manager.GetAllProducts());
 
         return Results.Created(
@@ -332,18 +346,19 @@ app.MapPost("/api/analyze", (AnalyzeRequest request) =>
     var assessment =
         manager.GetNutritionalAssessment(product);
 
-    var compatibility =
-        manager.CheckCompatibility(product, profile);
-
-    var report =
-        manager.GenerateProductReport(product, profile);
+    var detailedAnalysis = manager.AnalyzeProductDetailed(product, profile);
+    var report = manager.GenerateProductReport(product, profile);
 
     return Results.Ok(new
     {
         Product = product.Name,
         NutritionGrade = grade,
         NutritionalAssessment = assessment,
-        Compatibility = compatibility.ToString(),
+        Compatibility = detailedAnalysis.Status.ToString(),
+        Reasons = detailedAnalysis.Reasons,
+        DetectedAllergens = detailedAnalysis.DetectedAllergens,
+        CriteriaNotSatisfied = detailedAnalysis.CriteriaNotSatisfied,
+        MissingInformation = detailedAnalysis.MissingInformation,
         Report = report
     });
 });
@@ -472,10 +487,17 @@ public record CreateIngredientRequest(
 );
 
 public record CreateCertificationRequest(
-    string Name,
-    string Description,
-    string IssuingOrganization,
-    bool IsVerified = false
+    string? Name = null,
+    string? Description = null,
+    string? IssuingOrganization = null,
+    bool IsVerified = false,
+    int? CertificationId = null,
+    int? ProductId = null,
+    string? Type = null,
+    string? Issuer = null,
+    string? Status = null,
+    string? EvidenceUrl = null,
+    DateTime? CheckedAt = null
 );
 
 public record CreateProfileRequest(
