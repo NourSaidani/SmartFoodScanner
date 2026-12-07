@@ -1,0 +1,54 @@
+using SmartFoodScanner.API;
+using SmartFoodScanner.Core.Models;
+
+namespace SmartFoodScanner.Tests;
+
+public class JsonDataStoreTests
+{
+    [Fact]
+    public void SaveList_ThenLoadList_PreservesProductAndIngredients()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"SmartFoodScanner-{Guid.NewGuid():N}");
+        var filePath = Path.Combine(directory, "products.json");
+
+        try
+        {
+            var product = new Product("Test Food", "Test Brand", "987654")
+            {
+                Category = "Snack",
+                EnergyKcal = 250,
+                Proteins = 8,
+                Carbs = 30,
+                Sugars = 12,
+                Fats = 10,
+                Salt = 0.5,
+                IsDataComplete = true
+            };
+            product.Ingredients.Add(
+                new Ingredient(1, "Oats", false, false, "Plant"));
+
+            JsonDataStore.SaveList(filePath, new[] { product });
+            var restored = JsonDataStore.LoadList<Product>(filePath);
+
+            var saved = Assert.Single(restored);
+            Assert.Equal(product.Name, saved.Name);
+            Assert.Equal(product.Barcode, saved.Barcode);
+            Assert.Equal(250, saved.EnergyKcal);
+            Assert.Equal("Oats", Assert.Single(saved.Ingredients).Name);
+        }
+        finally
+        {
+            if (Directory.Exists(directory))
+                Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void LoadList_WhenFileDoesNotExist_ReturnsEmptyList()
+    {
+        var filePath = Path.Combine(
+            Path.GetTempPath(), $"missing-{Guid.NewGuid():N}.json");
+
+        Assert.Empty(JsonDataStore.LoadList<Product>(filePath));
+    }
+}
