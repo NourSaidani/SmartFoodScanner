@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SmartFoodScanner.Core.Services;
 
 namespace SmartFoodScanner.Core.Models
 {
