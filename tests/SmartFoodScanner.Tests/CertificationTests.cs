@@ -32,6 +32,14 @@ public class CertificationTests
             new Certification(1, 1, "Organic", "Issuer", "Verified"));
     }
 
+    [Fact]
+    public void Certification_VerifiedStatusRequiresSupportingEvidence()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            new Certification(
+                1, 1, "Organic", "Issuer", "Verified", "", DateTime.UtcNow));
+    }
+
     [Theory]
     [InlineData("Declared")]
     [InlineData("NeedsVerification")]
