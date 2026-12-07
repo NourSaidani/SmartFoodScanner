@@ -74,10 +74,26 @@ namespace SmartFoodScanner.Tests
         }
 
         [Fact]
+        public void AnalyzeProduct_AllergenStillTakesPriorityWhenNutritionIsMissing()
+        {
+            Product product = CreateProduct("Peanuts");
+            product.IsNutritionDataComplete = false;
+            product.IsDataComplete = false;
+            UserProfile user = new UserProfile("Test User");
+            user.Allergies.Add("peanuts");
+
+            Assert.Equal(
+                CompatibilityStatus.Incompatible,
+                _service.AnalyzeProduct(product, user));
+        }
+
+        [Fact]
         public void AnalyzeProduct_VeganWithFrenchMilkIngredient_ReturnsIncompatible()
         {
             Product product = CreateProduct("protéines de lait");
             product.Ingredients[0].IsAnimalOrigin = true;
+            product.IsNutritionDataComplete = false;
+            product.IsDataComplete = false;
             UserProfile user = new UserProfile("Test User") { IsVegan = true };
 
             Assert.Equal(
