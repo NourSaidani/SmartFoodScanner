@@ -92,6 +92,29 @@ public class JsonDataStoreTests
     }
 
     [Fact]
+    public void LoadList_WhenJsonIsMalformed_ThrowsWithoutReplacingFile()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"SmartFoodScanner-{Guid.NewGuid():N}");
+        var filePath = Path.Combine(directory, "broken.json");
+        Directory.CreateDirectory(directory);
+
+        try
+        {
+            const string invalidJson = "{ this is not valid JSON";
+            File.WriteAllText(filePath, invalidJson);
+
+            Assert.Throws<InvalidDataException>(
+                () => JsonDataStore.LoadList<Product>(filePath));
+            Assert.Equal(invalidJson, File.ReadAllText(filePath));
+        }
+        finally
+        {
+            if (Directory.Exists(directory))
+                Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public void LoadList_WhenFileDoesNotExist_ReturnsEmptyList()
     {
         var filePath = Path.Combine(
