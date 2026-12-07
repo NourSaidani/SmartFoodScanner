@@ -9,7 +9,8 @@ namespace SmartFoodScanner.Core.Services
     {
         Low,
         Moderate,
-        High
+        High,
+        Unknown
     }
 
     public class NutritionService
@@ -37,6 +38,9 @@ namespace SmartFoodScanner.Core.Services
         {
             ArgumentNullException.ThrowIfNull(product);
 
+            if (!product.IsNutritionDataComplete)
+                return NutritionLevel.Unknown;
+
             if (product.Sugar <= 5)
                 return NutritionLevel.Low;
 
@@ -50,6 +54,9 @@ namespace SmartFoodScanner.Core.Services
         {
             ArgumentNullException.ThrowIfNull(product);
 
+            if (!product.IsNutritionDataComplete)
+                return NutritionLevel.Unknown;
+
             if (product.Fat <= 3)
                 return NutritionLevel.Low;
 
@@ -62,6 +69,9 @@ namespace SmartFoodScanner.Core.Services
         public NutritionLevel EvaluateProtein(Product product)
         {
             ArgumentNullException.ThrowIfNull(product);
+
+            if (!product.IsNutritionDataComplete)
+                return NutritionLevel.Unknown;
 
             if (product.Protein < 5)
                 return NutritionLevel.Low;
@@ -100,6 +110,14 @@ namespace SmartFoodScanner.Core.Services
 
             List<string> recommendations = new List<string>();
 
+            if (!product.IsNutritionDataComplete)
+            {
+                recommendations.Add(
+                    "Insufficient data: verified nutritional values per 100g are missing.");
+
+                return recommendations;
+            }
+
             if (HasInvalidValues(product))
             {
                 recommendations.Add(
@@ -132,6 +150,9 @@ namespace SmartFoodScanner.Core.Services
         {
             ArgumentNullException.ThrowIfNull(product);
 
+            if (!product.IsNutritionDataComplete)
+                return "Insufficient data: verified nutritional values are missing.";
+
             if (HasInvalidValues(product))
                 return "Insufficient data: invalid nutritional values.";
 
@@ -151,7 +172,7 @@ namespace SmartFoodScanner.Core.Services
         {
             ArgumentNullException.ThrowIfNull(product);
 
-            if (HasInvalidValues(product))
+            if (!product.IsNutritionDataComplete || HasInvalidValues(product))
                 return "N/A";
 
             int score = CalculateRiskScore(product);
