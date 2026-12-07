@@ -7,6 +7,7 @@ import {
   getProfiles,
   getProductByBarcode,
   getApiStatus,
+  compareProducts,
 } from "./services/api";
 import "./App.css";
 
@@ -16,6 +17,7 @@ const navigation = [
   { name: "Products", icon: "▤" },
   { name: "Dietary Profiles", icon: "♙" },
   { name: "Analysis", icon: "◫" },
+  { name: "Compare Products", icon: "⇄" },
 ];
 
 const emptyProduct = {
@@ -57,6 +59,11 @@ function App() {
   const [analysisProfile, setAnalysisProfile] = useState("");
   const [analysis, setAnalysis] = useState(null);
   const [analyzing, setAnalyzing] = useState(false);
+  const [firstBarcode, setFirstBarcode] = useState("");
+  const [secondBarcode, setSecondBarcode] = useState("");
+  const [compareProfile, setCompareProfile] = useState("");
+  const [comparison, setComparison] = useState(null);
+  const [comparing, setComparing] = useState(false);
 
   async function loadDashboard() {
     setLoading(true);
@@ -191,6 +198,25 @@ function App() {
     }
   }
 
+  async function handleCompare(event) {
+    event.preventDefault();
+    if (!firstBarcode.trim() || !secondBarcode.trim()) return;
+    setComparing(true);
+    setError("");
+    setComparison(null);
+    try {
+      setComparison(await compareProducts(
+        firstBarcode.trim(),
+        secondBarcode.trim(),
+        compareProfile ? Number(compareProfile) : null
+      ));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setComparing(false);
+    }
+  }
+
   const pageTitle = activePage === "Overview" ? "Good to see you." : activePage;
 
   return (
@@ -310,6 +336,20 @@ function App() {
             </div>
           )}
 
+          {activePage === "Compare Products" && (
+            <section className="content-panel analysis-panel">
+              <PanelTitle eyebrow="SIDE-BY-SIDE" title="Compare two products" />
+              <p className="panel-description">Compare verified nutritional values per 100g and optionally check both products against a dietary profile.</p>
+              <form className="analysis-form" onSubmit={handleCompare}>
+                <label>First product barcode<input required value={firstBarcode} onChange={e=>setFirstBarcode(e.target.value)} placeholder="First barcode" /></label>
+                <label>Second product barcode<input required value={secondBarcode} onChange={e=>setSecondBarcode(e.target.value)} placeholder="Second barcode" /></label>
+                <label>Dietary profile (optional)<select value={compareProfile} onChange={e=>setCompareProfile(e.target.value)}><option value="">No profile</option>{profiles.map(p=><option key={field(p,"userId","UserId")} value={field(p,"userId","UserId")}>{field(p,"fullName","FullName")}</option>)}</select></label>
+                <button className="primary-action" disabled={comparing}>{comparing ? "Comparing..." : "Compare products"}</button>
+              </form>
+              {comparison && <ComparisonResult comparison={comparison} />}
+            </section>
+          )}
+
           {activePage === "Analysis" && (
             <section className="content-panel analysis-panel">
               <PanelTitle eyebrow="FOOD INTELLIGENCE" title="Analyze product compatibility" />
@@ -339,6 +379,38 @@ function Stat({label,value,caption,icon,tone}) {
   return <div className="stat-card"><div className="stat-top"><span>{label}</span><div className={`stat-icon ${tone}`}>{icon}</div></div><div className="stat-value">{value}</div><div className="stat-caption">{caption}</div></div>;
 }
 function PanelTitle({eyebrow,title}) { return <div className="section-title-row"><div><div className="eyebrow">{eyebrow}</div><h2>{title}</h2></div></div>; }
+function ComparisonResult({comparison}) {
+  const first = comparison.firstProduct || comparison.FirstProduct;
+  const second = comparison.secondProduct || comparison.SecondProduct;
+  const rows = [
+    ["Calories (kcal)", "energyKcal", "EnergyKcal"],
+    ["Protein (g)", "proteins", "Proteins"],
+    ["Carbohydrates (g)", "carbs", "Carbs"],
+    ["Sugar (g)", "sugars", "Sugars"],
+    ["Fat (g)", "fats", "Fats"],
+    ["Salt (g)", "salt", "Salt"],
+  ];
+  return <div className="comparison-result">
+    <p>{comparison.comparisonNote || comparison.ComparisonNote}</p>
+    <div className="comparison-grid">
+      {[first,second].map((product,index)=><div className="comparison-card" key={product.barcode || product.Barcode}>
+        <span className="result-label">{index===0 ? "PRODUCT A" : "PRODUCT B"}</span>
+        <h3>{product.name || product.Name}</h3>
+        <p>{product.brand || product.Brand}</p>
+        <strong>Grade {product.nutritionGrade || product.NutritionGrade}</strong>
+        {(product.compatibility || product.Compatibility) && <p>Compatibility: {product.compatibility || product.Compatibility}</p>}
+      </div>)}
+    </div>
+    <div className="comparison-table">
+      {rows.map(([label,lower,upper])=><div className="comparison-row" key={label}>
+        <span>{label}</span>
+        <strong>{comparison.nutritionComparisonAvailable || comparison.NutritionComparisonAvailable ? (first[lower] ?? first[upper]) : "N/A"}</strong>
+        <strong>{comparison.nutritionComparisonAvailable || comparison.NutritionComparisonAvailable ? (second[lower] ?? second[upper]) : "N/A"}</strong>
+      </div>)}
+    </div>
+  </div>;
+}
+
 function ProductList({products,loading,filter,onFilterChange}) {
   if (loading) return <div className="empty-state">Loading products...</div>;
   if (!products.length) return <div className="empty-state"><div className="empty-icon">▤</div><h3>Your product library is empty</h3><p>Add a product to start scanning and analyzing.</p></div>;
