@@ -626,3 +626,8 @@ button { cursor: pointer; }
 .analysis-detail-block li { margin: 4px 0; font-size: 12px; line-height: 1.5; }
 .analysis-detail-block.alert { border-color: #E9A7AF; background: #FFF3F4; color: #913846; }
 .analysis-detail-block.warning { border-color: #E9C98D; background: #FFFAEF; color: #805B1D; }
+
+.ingredient-detail-list { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+.ingredient-detail-list li { display: grid; gap: 3px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.ingredient-detail-list li span { font-size: 12px; font-weight: 700; }
+.ingredient-detail-list li small { color: var(--muted); font-size: 10px; line-height: 1.5; }
