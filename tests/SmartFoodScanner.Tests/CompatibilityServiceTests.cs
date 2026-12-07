@@ -255,6 +255,57 @@ namespace SmartFoodScanner.Tests
         }
 
         [Fact]
+        public void AnalyzeProductDetailed_ReturnsAllRequiredExplainabilitySections()
+        {
+            Product product = CreateProduct("Milk");
+            product.HasCarbs = false;
+            product.IsNutritionDataComplete = false;
+            product.IsDataComplete = false;
+            product.TraceAllergens.Add("Peanuts");
+
+            UserProfile user = new UserProfile("Test User");
+            user.Allergies.Add("milk");
+            user.Allergies.Add("peanuts");
+
+            var result = _service.AnalyzeProductDetailed(product, user);
+
+            Assert.Equal(CompatibilityStatus.Incompatible, result.Status);
+            Assert.Equal(2, result.DetectedAllergens.Count);
+            Assert.NotEmpty(result.Reasons);
+            Assert.NotEmpty(result.MissingInformation);
+            Assert.Contains(result.MissingInformation,
+                item => item.Contains("Carbohydrates"));
+        }
+
+        [Fact]
+        public void AnalyzeProductDetailed_UnknownIngredientsAndNutrition_ReturnsNeedsVerification()
+        {
+            Product product = new Product("Unknown", "Brand", "000000");
+            UserProfile user = new UserProfile("Test User");
+
+            var result = _service.AnalyzeProductDetailed(product, user);
+
+            Assert.Equal(CompatibilityStatus.NeedsVerification, result.Status);
+            Assert.Contains(result.MissingInformation,
+                item => item.Contains("ingredient list"));
+            Assert.Contains(result.MissingInformation,
+                item => item.Contains("Sugar"));
+        }
+
+        [Fact]
+        public void AnalyzeProduct_TraceAllergen_ReturnsIncompatible()
+        {
+            Product product = CreateProduct("Rice");
+            product.TraceAllergens.Add("Peanuts");
+            UserProfile user = new UserProfile("Test User");
+            user.Allergies.Add("peanuts");
+
+            Assert.Equal(
+                CompatibilityStatus.Incompatible,
+                _service.AnalyzeProduct(product, user));
+        }
+
+        [Fact]
         public void AnalyzeProduct_NullProduct_ThrowsArgumentNullException()
         {
             UserProfile user = new UserProfile("Test User");
