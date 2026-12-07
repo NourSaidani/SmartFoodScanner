@@ -215,8 +215,13 @@ namespace SmartFoodScanner.Core.Services
             if (!product.HasFats) missingNutritionFields.Add("Fats");
             if (!product.HasSalt) missingNutritionFields.Add("Salt");
 
-            if (!product.IsNutritionDataComplete && missingNutritionFields.Count > 0)
-                report.Add($"- Missing verified nutrition fields: {string.Join(", ", missingNutritionFields)}.");
+            if (!product.IsNutritionDataComplete)
+            {
+                string missingFields = missingNutritionFields.Count > 0
+                    ? string.Join(", ", missingNutritionFields)
+                    : "One or more nutrition values must be verified.";
+                report.Add($"- Missing verified nutrition fields: {missingFields}.");
+            }
 
             if (product.Ingredients == null || product.Ingredients.Count == 0)
                 report.Add("- Ingredient list is missing.");
