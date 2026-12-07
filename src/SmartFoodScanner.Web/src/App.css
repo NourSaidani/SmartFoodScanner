@@ -543,7 +543,7 @@ button { cursor: pointer; }
 .comparison-table { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
 .comparison-row {
   display: grid;
-  grid-template-columns: minmax(110px, 1fr) 1fr 1fr;
+  grid-template-columns: minmax(105px, 1.2fr) repeat(3, minmax(0, 1fr));
   gap: 10px;
   padding: 11px 13px;
   border-bottom: 1px solid var(--border);
@@ -612,4 +612,10 @@ button { cursor: pointer; }
 @media (max-width: 650px) {
   .stats-grid-two, .statistics-columns { grid-template-columns: 1fr; }
   .compatibility-item-heading { align-items: flex-start; flex-direction: column; }
+}
+
+.comparison-header { background: #F8F2F5; color: var(--plum); }
+.comparison-header strong { color: var(--raspberry); }
+@media (max-width: 650px) {
+  .comparison-row { grid-template-columns: minmax(88px, 1.1fr) repeat(3, minmax(0, 1fr)); gap: 5px; padding: 9px 7px; font-size: 9px; }
 }
