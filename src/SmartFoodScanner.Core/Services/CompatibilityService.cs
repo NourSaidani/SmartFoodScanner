@@ -177,9 +177,12 @@ namespace SmartFoodScanner.Core.Services
 
             if (user.DietaryRestrictions.Any(r =>
                 string.Equals(r, "Balanced",
-                    StringComparison.OrdinalIgnoreCase)))
+                    StringComparison.OrdinalIgnoreCase)) &&
+                (!product.HasEnergyKcal || !product.HasProteins ||
+                 !product.HasCarbs || !product.HasSugars ||
+                 !product.HasFats || !product.HasSalt))
                 warnings.Add(
-                    "Balanced nutritional assessment requires verification.");
+                    "Balanced nutritional assessment requires verification because one or more nutrition values are missing.");
 
             return warnings.Distinct().ToList();
         }
