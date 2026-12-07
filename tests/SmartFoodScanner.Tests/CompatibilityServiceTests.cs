@@ -267,7 +267,7 @@ namespace SmartFoodScanner.Tests
             user.Allergies.Add("milk");
             user.Allergies.Add("peanuts");
 
-            var result = _service.AnalyzeProductDetailed(product, user);
+            var result = _service.AnalyzeProduct(product, user);
 
             Assert.Equal(CompatibilityStatus.Incompatible, result.Status);
             Assert.Equal(2, result.DetectedAllergens.Count);
