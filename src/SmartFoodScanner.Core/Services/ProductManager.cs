@@ -191,19 +191,39 @@ namespace SmartFoodScanner.Core.Services
             report.Add("");
             report.Add("----- DATA COMPLETENESS -----");
 
-            if (!product.IsNutritionDataComplete)
-                report.Add("- Missing verified nutritional values per 100g.");
+            List<string> missingNutritionFields = new List<string>();
+            if (!product.HasEnergyKcal) missingNutritionFields.Add("EnergyKcal");
+            if (!product.HasProteins) missingNutritionFields.Add("Proteins");
+            if (!product.HasCarbs) missingNutritionFields.Add("Carbs");
+            if (!product.HasSugars) missingNutritionFields.Add("Sugars");
+            if (!product.HasFats) missingNutritionFields.Add("Fats");
+            if (!product.HasSalt) missingNutritionFields.Add("Salt");
+
+            if (missingNutritionFields.Count > 0)
+                report.Add($"- Missing verified nutrition fields: {string.Join(", ", missingNutritionFields)}.");
 
             if (product.Ingredients == null || product.Ingredients.Count == 0)
                 report.Add("- Ingredient list is missing.");
 
             if (product.Certifications == null || product.Certifications.Count == 0)
+            {
                 report.Add("- No certification information provided.");
+            }
+            else
+            {
+                report.Add("Certification records:");
+                foreach (Certification certification in product.Certifications)
+                {
+                    string verification = certification.IsVerified
+                        ? "Verified"
+                        : "Declared; not verified";
+                    report.Add($"- {certification.Name} ({certification.IssuingOrganization}) — {verification}");
+                }
+            }
 
             if (product.IsNutritionDataComplete &&
-                product.Ingredients != null && product.Ingredients.Count > 0 &&
-                product.Certifications != null && product.Certifications.Count > 0)
-                report.Add("- Available product information is complete.");
+                product.Ingredients != null && product.Ingredients.Count > 0)
+                report.Add("- Nutrition and ingredient data are available.");
 
             List<string> allergenWarnings =
                 _compatibilityService.FindAllergenWarnings(product, user);
