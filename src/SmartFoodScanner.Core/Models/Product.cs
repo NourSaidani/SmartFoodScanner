@@ -15,6 +15,7 @@ namespace SmartFoodScanner.Core.Models
 
         // Ingredients
         public List<Ingredient> Ingredients { get; set; }
+        public List<string> TraceAllergens { get; set; }
 
         // Nutritional information per 100g
         public double EnergyKcal { get; set; }
@@ -87,6 +88,7 @@ namespace SmartFoodScanner.Core.Models
             Category = "Uncategorized";
 
             Ingredients = new List<Ingredient>();
+            TraceAllergens = new List<string>();
             Certifications = new List<Certification>();
 
             IsDataComplete = false;
