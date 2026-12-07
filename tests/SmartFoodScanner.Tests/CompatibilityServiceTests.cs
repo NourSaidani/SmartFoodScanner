@@ -26,7 +26,7 @@ namespace SmartFoodScanner.Tests
                     ingredientName,
                     false,
                     false,
-                    "Unknown"));
+                    "Plant"));
             product.IsNutritionDataComplete = true;
             product.IsDataComplete = true;
             product.HasEnergyKcal = true;
