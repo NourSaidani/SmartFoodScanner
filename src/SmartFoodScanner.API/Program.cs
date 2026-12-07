@@ -225,8 +225,11 @@ app.MapPost("/api/profiles", (CreateProfileRequest request) =>
             UserId = nextProfileId++,
             Age = request.Age,
             DietType = request.DietType,
-            IsVegetarian = request.IsVegetarian,
-            IsVegan = request.IsVegan,
+            IsVegetarian = request.IsVegetarian ||
+                string.Equals(request.DietType, "Vegetarian", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(request.DietType, "Vegan", StringComparison.OrdinalIgnoreCase),
+            IsVegan = request.IsVegan ||
+                string.Equals(request.DietType, "Vegan", StringComparison.OrdinalIgnoreCase),
             MaxSugar = request.MaxSugar,
             MaxSalt = request.MaxSalt
         };
@@ -237,6 +240,15 @@ app.MapPost("/api/profiles", (CreateProfileRequest request) =>
         if (request.DietaryRestrictions != null)
             profile.DietaryRestrictions.AddRange(
                 request.DietaryRestrictions);
+
+        if (new[] { "Vegetarian", "Vegan", "GlutenFree", "LowSugar", "Balanced" }
+            .Any(restriction => string.Equals(
+                restriction, request.DietType, StringComparison.OrdinalIgnoreCase)) &&
+            !profile.DietaryRestrictions.Any(restriction =>
+                string.Equals(restriction, request.DietType, StringComparison.OrdinalIgnoreCase)))
+        {
+            profile.DietaryRestrictions.Add(request.DietType);
+        }
 
         profiles.Add(profile);
         JsonDataStore.SaveList(profilesPath, profiles);
