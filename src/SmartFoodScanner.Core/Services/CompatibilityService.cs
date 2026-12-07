@@ -206,6 +206,9 @@ namespace SmartFoodScanner.Core.Services
                     string.Equals(i.OriginStatus, "Unknown", StringComparison.OrdinalIgnoreCase)))
                 result.MissingInformation.Add("Origin of one or more ingredients is unknown.");
 
+            if (!product.IsDataComplete && result.MissingInformation.Count == 0)
+                result.MissingInformation.Add("Product completeness has not been confirmed.");
+
             bool allergenDetected = result.DetectedAllergens.Count > 0;
             bool definiteViolation = result.CriteriaNotSatisfied.Count > 0;
 
