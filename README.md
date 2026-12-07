@@ -74,6 +74,8 @@ dotnet run --project .\src\SmartFoodScanner.Console\SmartFoodScanner.Console.csp
 | GET | `/api/profiles/{userId}` | Get one profile |
 | POST | `/api/profiles` | Create a dietary profile |
 | POST | `/api/analyze` | Analyze a product for a profile |
+| POST | `/api/compare` | Compare two products |
+| GET | `/api/profiles/{userId}/compatibility` | Get all product compatibility results for a profile |
 
 ## Included demonstration catalog
 
@@ -122,7 +124,12 @@ GitHub Actions runs these checks for feature-branch pushes and pull requests to 
 - Product creation, filtering, and listing.
 - Dietary profile creation and listing.
 - Nutrition and compatibility analysis for a selected product/profile.
-- Side-by-side comparison of two registered products, with optional profile compatibility checks.
+- Compatibility overview showing Compatible, Incompatible, and NeedsVerification outcomes.
+- Nutrition statistics that exclude unavailable measurements.
+- Side-by-side comparison of two registered products, including differences and first-product-only ingredients, with optional profile compatibility checks.
+- Certification records with explicit verified / not verified status.
+
+The console menu contains the nine required operations: add product, display all products, search by barcode, search by name, analyze by dietary profile, display incompatible products, nutrition statistics, compare two products, and quit.
 - Explicit incomplete-data handling: missing verified nutrition values are reported as unavailable, not interpreted as zero.
 
 ## Important limitations to validate before submission
