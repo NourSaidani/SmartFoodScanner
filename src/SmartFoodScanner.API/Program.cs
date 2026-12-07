@@ -416,6 +416,15 @@ app.MapPost("/api/compare", (CompareRequest request) =>
             Compatibility = profile == null ? null : manager.CheckCompatibility(second, profile).ToString()
         },
         AvailableFields = availableFields,
+        Differences = new
+        {
+            EnergyKcal = availableFields.EnergyKcal ? Math.Abs(first.EnergyKcal - second.EnergyKcal) : (double?)null,
+            Proteins = availableFields.Proteins ? Math.Abs(first.Proteins - second.Proteins) : (double?)null,
+            Carbs = availableFields.Carbs ? Math.Abs(first.Carbs - second.Carbs) : (double?)null,
+            Sugars = availableFields.Sugars ? Math.Abs(first.Sugars - second.Sugars) : (double?)null,
+            Fats = availableFields.Fats ? Math.Abs(first.Fats - second.Fats) : (double?)null,
+            Salt = availableFields.Salt ? Math.Abs(first.Salt - second.Salt) : (double?)null
+        },
         NutritionComparisonAvailable = requiredComparisonAvailable,
         FirstOnlyIngredients = firstOnlyIngredients,
         ComparisonNote = requiredComparisonAvailable
