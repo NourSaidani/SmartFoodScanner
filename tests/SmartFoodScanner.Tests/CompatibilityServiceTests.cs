@@ -63,7 +63,7 @@ namespace SmartFoodScanner.Tests
 
             Assert.Equal(
                 CompatibilityStatus.Incompatible,
-                _service.AnalyzeProduct(product, user).Status));
+                _service.AnalyzeProduct(product, user).Status);
         }
 
         [Fact]
@@ -76,7 +76,7 @@ namespace SmartFoodScanner.Tests
 
             Assert.Equal(
                 CompatibilityStatus.Incompatible,
-                _service.AnalyzeProduct(product, user).Status));
+                _service.AnalyzeProduct(product, user).Status);
         }
 
         [Fact]
@@ -90,7 +90,7 @@ namespace SmartFoodScanner.Tests
 
             Assert.Equal(
                 CompatibilityStatus.Incompatible,
-                _service.AnalyzeProduct(product, user).Status));
+                _service.AnalyzeProduct(product, user).Status);
         }
 
         [Fact]
@@ -104,7 +104,7 @@ namespace SmartFoodScanner.Tests
 
             Assert.Equal(
                 CompatibilityStatus.Incompatible,
-                _service.AnalyzeProduct(product, user).Status));
+                _service.AnalyzeProduct(product, user).Status);
         }
 
         [Fact]
@@ -127,7 +127,7 @@ namespace SmartFoodScanner.Tests
 
             Assert.Equal(
                 CompatibilityStatus.Incompatible,
-                _service.AnalyzeProduct(product, user).Status));
+                _service.AnalyzeProduct(product, user).Status);
         }
 
         [Fact]
@@ -140,7 +140,7 @@ namespace SmartFoodScanner.Tests
 
             Assert.Equal(
                 CompatibilityStatus.NeedsVerification,
-                _service.AnalyzeProduct(product, user).Status));
+                _service.AnalyzeProduct(product, user).Status);
         }
 
         [Fact]
@@ -154,7 +154,7 @@ namespace SmartFoodScanner.Tests
 
             Assert.Equal(
                 CompatibilityStatus.NeedsVerification,
-                _service.AnalyzeProduct(product, user).Status));
+                _service.AnalyzeProduct(product, user).Status);
         }
 
         [Fact]
@@ -165,7 +165,7 @@ namespace SmartFoodScanner.Tests
 
             Assert.Equal(
                 CompatibilityStatus.Compatible,
-                _service.AnalyzeProduct(product, user).Status));
+                _service.AnalyzeProduct(product, user).Status);
         }
 
         [Fact]
@@ -178,7 +178,7 @@ namespace SmartFoodScanner.Tests
 
             Assert.Equal(
                 CompatibilityStatus.Incompatible,
-                _service.AnalyzeProduct(product, user).Status));
+                _service.AnalyzeProduct(product, user).Status);
         }
 
         [Fact]
@@ -192,7 +192,7 @@ namespace SmartFoodScanner.Tests
 
             Assert.Equal(
                 CompatibilityStatus.Incompatible,
-                _service.AnalyzeProduct(product, user).Status));
+                _service.AnalyzeProduct(product, user).Status);
         }
 
         [Fact]
@@ -205,7 +205,7 @@ namespace SmartFoodScanner.Tests
 
             Assert.Equal(
                 CompatibilityStatus.NeedsVerification,
-                _service.AnalyzeProduct(product, user).Status));
+                _service.AnalyzeProduct(product, user).Status);
         }
 
         [Fact]
@@ -221,7 +221,7 @@ namespace SmartFoodScanner.Tests
 
             Assert.Equal(
                 CompatibilityStatus.Incompatible,
-                _service.AnalyzeProduct(product, user).Status));
+                _service.AnalyzeProduct(product, user).Status);
         }
 
         [Fact]
@@ -237,7 +237,7 @@ namespace SmartFoodScanner.Tests
 
             Assert.Equal(
                 CompatibilityStatus.Incompatible,
-                _service.AnalyzeProduct(product, user).Status));
+                _service.AnalyzeProduct(product, user).Status);
         }
 
         [Fact]
@@ -302,7 +302,7 @@ namespace SmartFoodScanner.Tests
 
             Assert.Equal(
                 CompatibilityStatus.Incompatible,
-                _service.AnalyzeProduct(product, user).Status));
+                _service.AnalyzeProduct(product, user).Status);
         }
 
         [Fact]
