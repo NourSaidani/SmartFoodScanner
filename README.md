@@ -75,6 +75,20 @@ dotnet run --project .\src\SmartFoodScanner.Console\SmartFoodScanner.Console.csp
 | POST | `/api/profiles` | Create a dietary profile |
 | POST | `/api/analyze` | Analyze a product for a profile |
 
+## Included demonstration catalog
+
+On the first API start, the application initializes the five required products and five example dietary profiles. The console application loads the same shared catalog.
+
+| Product | Barcode | Energy | Protein | Sugar | Salt |
+|---|---:|---:|---:|---:|---:|
+| Chocolate Dark | 100001 | 550 kcal | 7 g | 45 g | 0.2 g |
+| Vegetable Soup | 100002 | 80 kcal | 3 g | 5 g | 1.8 g |
+| Protein Bar | 100003 | 420 kcal | 20 g | 30 g | 0.4 g |
+| Vegan Biscuit | 100004 | 390 kcal | 6 g | 18 g | 0.6 g |
+| Fruit Juice | 100005 | 110 kcal | 1 g | 25 g | 0.1 g |
+
+The assignment data supplied for these examples does not include carbohydrates or fat values. Those fields are deliberately marked unavailable; the application does not invent values or substitute zero. The sample ingredient lists are retained from the assignment. The sample profiles cover Vegetarian, Vegan, GlutenFree, LowSugar, and Balanced.
+
 ## Data storage
 
 The API writes product and profile data to JSON files in `src/SmartFoodScanner.API/App_Data/`. This folder is generated at runtime and excluded from Git so local profile data is not accidentally published. Back up this folder if you need to preserve locally entered data.
