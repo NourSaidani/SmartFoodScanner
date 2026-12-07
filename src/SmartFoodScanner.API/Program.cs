@@ -67,11 +67,53 @@ if (manager.GetTotalProductCount() == 0)
 }
 
 var profiles = JsonDataStore.LoadList<UserProfile>(profilesPath);
-if (profiles.Count == 0)
+int nextSeedProfileId = profiles.Count == 0 ? 1 : profiles.Max(p => p.UserId) + 1;
+bool profilesChanged = false;
+
+// Always ensure that the required demonstration profiles exist, even when
+// an older App_Data file already contains user-created profiles.
+foreach (UserProfile sampleProfile in SampleData.CreateProfiles())
 {
-    profiles = SampleData.CreateProfiles();
-    JsonDataStore.SaveList(profilesPath, profiles);
+    UserProfile? existing = profiles.FirstOrDefault(p =>
+        string.Equals(p.FullName, sampleProfile.FullName, StringComparison.OrdinalIgnoreCase));
+
+    if (existing == null)
+    {
+        sampleProfile.UserId = nextSeedProfileId++;
+        profiles.Add(sampleProfile);
+        profilesChanged = true;
+        continue;
+    }
+
+    existing.Allergies ??= new List<string>();
+    existing.DietaryRestrictions ??= new List<string>();
+
+    foreach (string allergy in sampleProfile.Allergies)
+    {
+        if (!existing.Allergies.Contains(allergy, StringComparer.OrdinalIgnoreCase))
+        {
+            existing.Allergies.Add(allergy);
+            profilesChanged = true;
+        }
+    }
+
+    foreach (string restriction in sampleProfile.DietaryRestrictions)
+    {
+        if (!existing.DietaryRestrictions.Contains(restriction, StringComparer.OrdinalIgnoreCase))
+        {
+            existing.DietaryRestrictions.Add(restriction);
+            profilesChanged = true;
+        }
+    }
+
+    existing.IsVegetarian |= sampleProfile.IsVegetarian;
+    existing.IsVegan |= sampleProfile.IsVegan;
+    if (string.IsNullOrWhiteSpace(existing.DietType))
+        existing.DietType = sampleProfile.DietType;
 }
+
+if (profilesChanged)
+    JsonDataStore.SaveList(profilesPath, profiles);
 
 var nextProfileId = profiles.Count == 0 ? 1 : profiles.Max(p => p.UserId) + 1;
 
