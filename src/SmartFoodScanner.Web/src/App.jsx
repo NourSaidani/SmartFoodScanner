@@ -424,7 +424,27 @@ function ProductList({products,loading,filter,onFilterChange}) {
 function Scanner({barcode,setBarcode,onSubmit,searching,selectedProduct}) {
   return <section className="scanner-section"><div className="section-heading"><div><div className="eyebrow">PRODUCT INTELLIGENCE</div><h2>Discover what's inside.</h2><p>Search for a product using its barcode.</p></div><div className="scanner-decoration">⌕</div></div>
     <form className="search-form" onSubmit={onSubmit}><span className="search-icon">⌕</span><input required value={barcode} onChange={e=>setBarcode(e.target.value)} placeholder="Enter a product barcode..." /><button disabled={searching || !barcode.trim()}>{searching ? "Searching..." : "Find product →"}</button></form>
-    {selectedProduct && <div className="product-result"><div><span className="result-label">PRODUCT FOUND</span><h3>{field(selectedProduct,"name","Name")}</h3><p>{field(selectedProduct,"brand","Brand")} · {field(selectedProduct,"barcode","Barcode")}</p></div><div className="result-category">{field(selectedProduct,"category","Category") || "Uncategorized"}</div></div>}
+    {selectedProduct && <div className="product-result product-result-details">
+      <div className="result-product-heading"><div><span className="result-label">PRODUCT FOUND</span><h3>{field(selectedProduct,"name","Name")}</h3><p>{field(selectedProduct,"brand","Brand")} · {field(selectedProduct,"barcode","Barcode")}</p></div><div className="result-category">{field(selectedProduct,"category","Category") || "Uncategorized"}</div></div>
+      <div className="data-status-row">
+        <span className={selectedProduct.isNutritionDataComplete || selectedProduct.IsNutritionDataComplete ? "data-complete" : "data-missing"}>{selectedProduct.isNutritionDataComplete || selectedProduct.IsNutritionDataComplete ? "Verified nutrition data available" : "Nutrition data missing"}</span>
+        <span className={selectedProduct.isDataComplete || selectedProduct.IsDataComplete ? "data-complete" : "data-missing"}>{selectedProduct.isDataComplete || selectedProduct.IsDataComplete ? "Ingredient data available" : "Product information incomplete"}</span>
+      </div>
+      <div className="scanner-nutrition-grid">
+        {[
+          ["Energy", "energyKcal", "EnergyKcal", "kcal"],
+          ["Protein", "proteins", "Proteins", "g"],
+          ["Carbs", "carbs", "Carbs", "g"],
+          ["Sugar", "sugars", "Sugars", "g"],
+          ["Fat", "fats", "Fats", "g"],
+          ["Salt", "salt", "Salt", "g"],
+        ].map(([label,lower,upper,unit])=><div key={label}><span>{label}</span><strong>{selectedProduct.isNutritionDataComplete || selectedProduct.IsNutritionDataComplete ? `${field(selectedProduct,lower,upper)} ${unit}` : "Not provided"}</strong></div>)}
+      </div>
+      <div className="scanner-info-columns">
+        <div><strong>Ingredients</strong><p>{(selectedProduct.ingredients || selectedProduct.Ingredients || []).map(item=>item.name || item.Name).join(", ") || "Not provided"}</p></div>
+        <div><strong>Certifications</strong><p>{(selectedProduct.certifications || selectedProduct.Certifications || []).map(item=>item.name || item.Name).join(", ") || "No certification information"}</p></div>
+      </div>
+    </div>}
   </section>;
 }
 
