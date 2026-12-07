@@ -104,10 +104,12 @@ GitHub Actions runs these checks for feature-branch pushes and pull requests to 
 ## Current website capabilities
 
 - Dashboard with product/profile counts and API connection status.
-- Barcode lookup for products already registered in the API.
-- Product creation and listing.
+- Barcode lookup for products already registered in the API, including ingredient, nutrition, and certification details.
+- Product creation, filtering, and listing.
 - Dietary profile creation and listing.
 - Nutrition and compatibility analysis for a selected product/profile.
+- Side-by-side comparison of two registered products, with optional profile compatibility checks.
+- Explicit incomplete-data handling: missing verified nutrition values are reported as unavailable, not interpreted as zero.
 
 ## Important limitations to validate before submission
 
