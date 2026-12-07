@@ -131,6 +131,27 @@ namespace SmartFoodScanner.Tests
         }
 
         [Fact]
+        public void AnalyzeProduct_VeganDoesNotFlagEggplantAsEgg()
+        {
+            Product product = CreateProduct("Eggplant");
+            UserProfile user = new UserProfile("Test User") { IsVegan = true };
+
+            Assert.Equal(CompatibilityStatus.Compatible,
+                _service.AnalyzeProduct(product, user).Status);
+        }
+
+        [Fact]
+        public void AnalyzeProduct_GlutenFreeDoesNotFlagBuckwheatAsWheat()
+        {
+            Product product = CreateProduct("Buckwheat");
+            UserProfile user = new UserProfile("Test User");
+            user.DietaryRestrictions.Add("GlutenFree");
+
+            Assert.Equal(CompatibilityStatus.Compatible,
+                _service.AnalyzeProduct(product, user).Status);
+        }
+
+        [Fact]
         public void AnalyzeProduct_NoIngredients_ReturnsNeedsVerification()
         {
             Product product = new Product(
