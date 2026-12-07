@@ -128,18 +128,31 @@ namespace SmartFoodScanner.Core.Services
 
             if (user.DietaryRestrictions.Any(r =>
                 string.Equals(r, "LowSugar",
-                    StringComparison.OrdinalIgnoreCase)) &&
-                product.Sugar > 5)
-                warnings.Add(
-                    "Product exceeds the LowSugar criterion (5g/100g).");
+                    StringComparison.OrdinalIgnoreCase)))
+            {
+                if (!product.HasSugars)
+                    warnings.Add("LowSugar criterion cannot be verified: sugar data is missing.");
+                else if (product.Sugar > 5)
+                    warnings.Add("Product exceeds the LowSugar criterion (5g/100g).");
+            }
 
-            if (user.MaxSugar > 0 && product.Sugar > user.MaxSugar)
-                warnings.Add(
-                    $"Product sugar ({product.Sugar}g/100g) exceeds the profile limit ({user.MaxSugar}g/100g).");
+            if (user.MaxSugar > 0)
+            {
+                if (!product.HasSugars)
+                    warnings.Add("Profile sugar limit cannot be verified: sugar data is missing.");
+                else if (product.Sugar > user.MaxSugar)
+                    warnings.Add(
+                        $"Product sugar ({product.Sugar}g/100g) exceeds the profile limit ({user.MaxSugar}g/100g).");
+            }
 
-            if (user.MaxSalt > 0 && product.Salt > user.MaxSalt)
-                warnings.Add(
-                    $"Product salt ({product.Salt}g/100g) exceeds the profile limit ({user.MaxSalt}g/100g).");
+            if (user.MaxSalt > 0)
+            {
+                if (!product.HasSalt)
+                    warnings.Add("Profile salt limit cannot be verified: salt data is missing.");
+                else if (product.Salt > user.MaxSalt)
+                    warnings.Add(
+                        $"Product salt ({product.Salt}g/100g) exceeds the profile limit ({user.MaxSalt}g/100g).");
+            }
 
             if (user.DietaryRestrictions.Any(r =>
                 string.Equals(r, "Balanced",
