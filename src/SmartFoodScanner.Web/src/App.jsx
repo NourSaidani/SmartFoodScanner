@@ -513,18 +513,18 @@ function Scanner({barcode,setBarcode,onSubmit,searching,selectedProduct}) {
     {selectedProduct && <div className="product-result product-result-details">
       <div className="result-product-heading"><div><span className="result-label">PRODUCT FOUND</span><h3>{field(selectedProduct,"name","Name")}</h3><p>{field(selectedProduct,"brand","Brand")} · {field(selectedProduct,"barcode","Barcode")}</p></div><div className="result-category">{field(selectedProduct,"category","Category") || "Uncategorized"}</div></div>
       <div className="data-status-row">
-        <span className={selectedProduct.isNutritionDataComplete || selectedProduct.IsNutritionDataComplete ? "data-complete" : "data-missing"}>{selectedProduct.isNutritionDataComplete || selectedProduct.IsNutritionDataComplete ? "Verified nutrition data available" : "Nutrition data missing"}</span>
+        <span className={selectedProduct.isNutritionDataComplete || selectedProduct.IsNutritionDataComplete ? "data-complete" : "data-missing"}>{selectedProduct.isNutritionDataComplete || selectedProduct.IsNutritionDataComplete ? "All nutrition values available" : "Some nutrition values unavailable"}</span>
         <span className={selectedProduct.isDataComplete || selectedProduct.IsDataComplete ? "data-complete" : "data-missing"}>{selectedProduct.isDataComplete || selectedProduct.IsDataComplete ? "Ingredient data available" : "Product information incomplete"}</span>
       </div>
       <div className="scanner-nutrition-grid">
         {[
-          ["Energy", "energyKcal", "EnergyKcal", "kcal"],
-          ["Protein", "proteins", "Proteins", "g"],
-          ["Carbs", "carbs", "Carbs", "g"],
-          ["Sugar", "sugars", "Sugars", "g"],
-          ["Fat", "fats", "Fats", "g"],
-          ["Salt", "salt", "Salt", "g"],
-        ].map(([label,lower,upper,unit])=><div key={label}><span>{label}</span><strong>{selectedProduct.isNutritionDataComplete || selectedProduct.IsNutritionDataComplete ? `${field(selectedProduct,lower,upper)} ${unit}` : "Not provided"}</strong></div>)}
+          ["Energy", "energyKcal", "EnergyKcal", "kcal", "hasEnergyKcal", "HasEnergyKcal"],
+          ["Protein", "proteins", "Proteins", "g", "hasProteins", "HasProteins"],
+          ["Carbs", "carbs", "Carbs", "g", "hasCarbs", "HasCarbs"],
+          ["Sugar", "sugars", "Sugars", "g", "hasSugars", "HasSugars"],
+          ["Fat", "fats", "Fats", "g", "hasFats", "HasFats"],
+          ["Salt", "salt", "Salt", "g", "hasSalt", "HasSalt"],
+        ].map(([label,lower,upper,unit,flag,upperFlag])=><div key={label}><span>{label}</span><strong>{(selectedProduct[flag] ?? selectedProduct[upperFlag]) ? `${field(selectedProduct,lower,upper)} ${unit}` : "Not provided"}</strong></div>)}
       </div>
       <div className="scanner-info-columns">
         <div><strong>Ingredients</strong><p>{(selectedProduct.ingredients || selectedProduct.Ingredients || []).map(item=>item.name || item.Name).join(", ") || "Not provided"}</p></div>
