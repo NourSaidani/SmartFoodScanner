@@ -46,6 +46,7 @@ function App() {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [searching, setSearching] = useState(false);
   const [productForm, setProductForm] = useState(emptyProduct);
+  const [productFilter, setProductFilter] = useState("");
   const [profileForm, setProfileForm] = useState(emptyProfile);
   const [saving, setSaving] = useState(false);
   const [analysisBarcode, setAnalysisBarcode] = useState("");
@@ -251,7 +252,7 @@ function App() {
             <div className="workspace-grid">
               <section className="content-panel">
                 <PanelTitle eyebrow="PRODUCT LIBRARY" title="Registered products" />
-                <ProductList products={products} loading={loading} />
+                <ProductList products={products} loading={loading} filter={productFilter} onFilterChange={setProductFilter} />
               </section>
               <section className="content-panel">
                 <PanelTitle eyebrow="DATABASE" title="Add a product" />
@@ -329,10 +330,15 @@ function Stat({label,value,caption,icon,tone}) {
   return <div className="stat-card"><div className="stat-top"><span>{label}</span><div className={`stat-icon ${tone}`}>{icon}</div></div><div className="stat-value">{value}</div><div className="stat-caption">{caption}</div></div>;
 }
 function PanelTitle({eyebrow,title}) { return <div className="section-title-row"><div><div className="eyebrow">{eyebrow}</div><h2>{title}</h2></div></div>; }
-function ProductList({products,loading}) {
+function ProductList({products,loading,filter,onFilterChange}) {
   if (loading) return <div className="empty-state">Loading products...</div>;
   if (!products.length) return <div className="empty-state"><div className="empty-icon">▤</div><h3>Your product library is empty</h3><p>Add a product to start scanning and analyzing.</p></div>;
-  return <div className="product-list">{products.map((p,i)=><div className="product-row" key={field(p,"barcode","Barcode") || i}><div className="product-symbol">P</div><div className="product-info"><strong>{field(p,"name","Name")}</strong><span>{field(p,"brand","Brand")} · {field(p,"category","Category")}</span></div><span className="product-barcode">{field(p,"barcode","Barcode")}</span></div>)}</div>;
+  const visible = products.filter(p => [field(p,"name","Name"),field(p,"brand","Brand"),field(p,"barcode","Barcode")]
+    .some(value => String(value).toLowerCase().includes((filter || "").toLowerCase())));
+  return <>
+    {onFilterChange && <input className="product-filter" value={filter} onChange={e=>onFilterChange(e.target.value)} placeholder="Filter by product, brand or barcode..." aria-label="Filter products" />}
+    {visible.length ? <div className="product-list">{visible.map((p,i)=><div className="product-row" key={field(p,"barcode","Barcode") || i}><div className="product-symbol">P</div><div className="product-info"><strong>{field(p,"name","Name")}</strong><span>{field(p,"brand","Brand")} · {field(p,"category","Category")}</span></div><span className="product-barcode">{field(p,"barcode","Barcode")}</span></div>)}</div> : <div className="empty-state">No products match that search.</div>}
+  </>;
 }
 function Scanner({barcode,setBarcode,onSubmit,searching,selectedProduct}) {
   return <section className="scanner-section"><div className="section-heading"><div><div className="eyebrow">PRODUCT INTELLIGENCE</div><h2>Discover what's inside.</h2><p>Search for a product using its barcode.</p></div><div className="scanner-decoration">⌕</div></div>
