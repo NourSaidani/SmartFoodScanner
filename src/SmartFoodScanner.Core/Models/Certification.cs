@@ -14,62 +14,92 @@ namespace SmartFoodScanner.Core.Models
         public string EvidenceUrl { get; set; }
         public DateTime? CheckedAt { get; set; }
 
-        // Backward-compatible display properties used by the existing UI.
-        public string Name => Type;
-        public string Description => string.IsNullOrWhiteSpace(EvidenceUrl)
-            ? "No supporting evidence supplied."
-            : EvidenceUrl;
-        public string IssuingOrganization => Issuer;
-        public bool IsVerified => string.Equals(
-            Status, "Verified", StringComparison.OrdinalIgnoreCase);
+        // Legacy property aliases keep previously saved project data readable.
+        public string Name
+        {
+            get => Type;
+            set { if (string.IsNullOrWhiteSpace(Type)) Type = value?.Trim() ?? string.Empty; }
+        }
+
+        public string Description
+        {
+            get => EvidenceUrl;
+            set { if (string.IsNullOrWhiteSpace(EvidenceUrl)) EvidenceUrl = value?.Trim() ?? string.Empty; }
+        }
+
+        public string IssuingOrganization
+        {
+            get => Issuer;
+            set { if (string.IsNullOrWhiteSpace(Issuer)) Issuer = value?.Trim() ?? string.Empty; }
+        }
+
+        public bool IsVerified
+        {
+            get => string.Equals(Status, "Verified", StringComparison.OrdinalIgnoreCase);
+            set
+            {
+                if (value)
+                    Status = CheckedAt.HasValue && !string.IsNullOrWhiteSpace(EvidenceUrl)
+                        ? "Verified"
+                        : "NeedsVerification";
+            }
+        }
 
         [JsonConstructor]
         public Certification(
             int certificationId,
             int productId,
-            string type,
-            string issuer,
-            string status,
-            string evidenceUrl = "",
+            string? type,
+            string? issuer,
+            string? status,
+            string? evidenceUrl = "",
             DateTime? checkedAt = null)
         {
+            bool legacyPayload = type == null && issuer == null && status == null;
+
             if (certificationId < 0)
                 throw new ArgumentException("Certification ID cannot be negative.");
             if (productId < 0)
                 throw new ArgumentException("Product ID cannot be negative.");
-            if (string.IsNullOrWhiteSpace(type))
-                throw new ArgumentException("Certification type cannot be empty.");
-            if (string.IsNullOrWhiteSpace(issuer))
-                throw new ArgumentException("Certification issuer cannot be empty.");
 
             string[] allowedStatuses = { "Verified", "Declared", "NeedsVerification", "IngredientFlagged" };
-            if (string.IsNullOrWhiteSpace(status) ||
-                !Array.Exists(allowedStatuses, value =>
-                    string.Equals(value, status, StringComparison.OrdinalIgnoreCase)))
-                throw new ArgumentException(
-                    "Certification status must be Verified, Declared, NeedsVerification, or IngredientFlagged.");
 
-            if (string.Equals(status, "Verified", StringComparison.OrdinalIgnoreCase) &&
-                checkedAt == null)
-                throw new ArgumentException(
-                    "A verified certification must include the date it was checked.");
+            if (!legacyPayload)
+            {
+                if (string.IsNullOrWhiteSpace(type))
+                    throw new ArgumentException("Certification type cannot be empty.");
+                if (string.IsNullOrWhiteSpace(issuer))
+                    throw new ArgumentException("Certification issuer cannot be empty.");
+                if (string.IsNullOrWhiteSpace(status) ||
+                    !Array.Exists(allowedStatuses, value =>
+                        string.Equals(value, status, StringComparison.OrdinalIgnoreCase)))
+                    throw new ArgumentException(
+                        "Certification status must be Verified, Declared, NeedsVerification, or IngredientFlagged.");
 
-            if (string.Equals(status, "Verified", StringComparison.OrdinalIgnoreCase) &&
-                string.IsNullOrWhiteSpace(evidenceUrl))
-                throw new ArgumentException(
-                    "A verified certification must include supporting evidence.");
+                if (string.Equals(status, "Verified", StringComparison.OrdinalIgnoreCase) &&
+                    checkedAt == null)
+                    throw new ArgumentException(
+                        "A verified certification must include the date it was checked.");
+
+                if (string.Equals(status, "Verified", StringComparison.OrdinalIgnoreCase) &&
+                    string.IsNullOrWhiteSpace(evidenceUrl))
+                    throw new ArgumentException(
+                        "A verified certification must include supporting evidence.");
+            }
 
             CertificationId = certificationId;
             ProductId = productId;
-            Type = type.Trim();
-            Issuer = issuer.Trim();
-            Status = allowedStatuses.First(value =>
-                string.Equals(value, status, StringComparison.OrdinalIgnoreCase));
+            Type = type?.Trim() ?? string.Empty;
+            Issuer = issuer?.Trim() ?? string.Empty;
+            Status = legacyPayload
+                ? "Declared"
+                : allowedStatuses.First(value =>
+                    string.Equals(value, status, StringComparison.OrdinalIgnoreCase));
             EvidenceUrl = evidenceUrl?.Trim() ?? string.Empty;
             CheckedAt = checkedAt;
         }
 
-        // Compatibility overload for earlier project data and UI.
+        // Compatibility overload for earlier code and UI.
         public Certification(
             string name,
             string description,
