@@ -21,6 +21,8 @@ jobs:
         run: dotnet build SmartFoodScanner.slnx --configuration Release --no-restore
       - name: Test
         run: dotnet test SmartFoodScanner.slnx --configuration Release --no-build
+      - name: API end-to-end smoke tests
+        run: bash tests/api-smoke.sh
 
   frontend:
     name: Build React frontend
