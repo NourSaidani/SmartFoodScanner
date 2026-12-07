@@ -349,9 +349,11 @@ namespace SmartFoodScanner.ConsoleApp
             Console.WriteLine("1. Balanced");
             Console.WriteLine("2. Vegetarian");
             Console.WriteLine("3. Vegan");
-            Console.WriteLine("4. Other");
+            Console.WriteLine("4. GlutenFree");
+            Console.WriteLine("5. LowSugar");
+            Console.WriteLine("6. Other");
 
-            switch (ReadInt("Choose: ", 1, 4))
+            switch (ReadInt("Choose: ", 1, 6))
             {
                 case 1:
                     profile.DietType = "Balanced";
@@ -366,6 +368,14 @@ namespace SmartFoodScanner.ConsoleApp
                     profile.IsVegetarian = true;
                     break;
                 case 4:
+                    profile.DietType = "GlutenFree";
+                    profile.DietaryRestrictions.Add("GlutenFree");
+                    break;
+                case 5:
+                    profile.DietType = "LowSugar";
+                    profile.DietaryRestrictions.Add("LowSugar");
+                    break;
+                case 6:
                     profile.DietType = ReadRequired("Specify diet type: ");
                     break;
             }
