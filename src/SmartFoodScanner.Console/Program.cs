@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using SmartFoodScanner.Core.Data;
 using SmartFoodScanner.Core.Models;
 using SmartFoodScanner.Core.Services;
 
@@ -9,8 +10,17 @@ namespace SmartFoodScanner.ConsoleApp
 {
     internal class Program
     {
-        private static readonly ProductManager manager = new ProductManager();
-        private static readonly List<UserProfile> profiles = new List<UserProfile>();
+        private static readonly ProductManager manager = CreateManager();
+        private static readonly List<UserProfile> profiles = SampleData.CreateProfiles();
+
+        private static ProductManager CreateManager()
+        {
+            var productManager = new ProductManager();
+            foreach (Product product in SampleData.CreateProducts())
+                productManager.AddProduct(product);
+
+            return productManager;
+        }
 
         static void Main(string[] args)
         {
