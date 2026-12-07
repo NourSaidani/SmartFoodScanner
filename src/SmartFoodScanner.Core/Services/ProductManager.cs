@@ -179,7 +179,7 @@ namespace SmartFoodScanner.Core.Services
         public CompatibilityStatus CheckCompatibility(
             Product product, UserProfile user)
         {
-            return _compatibilityService.AnalyzeProduct(product, user);
+            return _compatibilityService.AnalyzeProduct(product, user).Status;
         }
 
         public List<string> GetAllergenWarnings(Product product, UserProfile user)
