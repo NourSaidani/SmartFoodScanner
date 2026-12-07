@@ -8,6 +8,7 @@ import {
   getProductByBarcode,
   getApiStatus,
   compareProducts,
+  getProfileCompatibility,
 } from "./services/api";
 import "./App.css";
 
@@ -18,6 +19,8 @@ const navigation = [
   { name: "Dietary Profiles", icon: "♙" },
   { name: "Analysis", icon: "◫" },
   { name: "Compare Products", icon: "⇄" },
+  { name: "Compatibility", icon: "✓" },
+  { name: "Nutrition Statistics", icon: "▥" },
 ];
 
 const emptyProduct = {
@@ -64,6 +67,9 @@ function App() {
   const [compareProfile, setCompareProfile] = useState("");
   const [comparison, setComparison] = useState(null);
   const [comparing, setComparing] = useState(false);
+  const [compatibilityProfile, setCompatibilityProfile] = useState("");
+  const [compatibilityResults, setCompatibilityResults] = useState(null);
+  const [checkingCompatibility, setCheckingCompatibility] = useState(false);
 
   async function loadDashboard() {
     setLoading(true);
@@ -220,6 +226,21 @@ function App() {
     }
   }
 
+  async function handleLoadCompatibility(event) {
+    event.preventDefault();
+    if (!compatibilityProfile) return;
+    setCheckingCompatibility(true);
+    setError("");
+    setCompatibilityResults(null);
+    try {
+      setCompatibilityResults(await getProfileCompatibility(compatibilityProfile));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setCheckingCompatibility(false);
+    }
+  }
+
   const pageTitle = activePage === "Overview" ? "Good to see you." : activePage;
 
   return (
@@ -339,6 +360,22 @@ function App() {
             </div>
           )}
 
+          {activePage === "Compatibility" && (
+            <section className="content-panel analysis-panel">
+              <PanelTitle eyebrow="DIETARY SAFETY CHECK" title="Product compatibility overview" />
+              <p className="panel-description">Review every registered product against one dietary profile. Products with incomplete information are kept in Needs Verification rather than being marked safe.</p>
+              <form className="analysis-form" onSubmit={handleLoadCompatibility}>
+                <label>Dietary profile<select required value={compatibilityProfile} onChange={e=>setCompatibilityProfile(e.target.value)}><option value="">Select a profile</option>{profiles.map(p=><option key={field(p,"userId","UserId")} value={field(p,"userId","UserId")}>{field(p,"fullName","FullName")} — {field(p,"dietType","DietType")}</option>)}</select></label>
+                <button className="primary-action" disabled={checkingCompatibility || !compatibilityProfile}>{checkingCompatibility ? "Checking..." : "Check compatibility"}</button>
+              </form>
+              {compatibilityResults && <CompatibilityList results={compatibilityResults} />}
+            </section>
+          )}
+
+          {activePage === "Nutrition Statistics" && (
+            <NutritionStatistics products={products} loading={loading} />
+          )}
+
           {activePage === "Compare Products" && (
             <section className="content-panel analysis-panel">
               <PanelTitle eyebrow="SIDE-BY-SIDE" title="Compare two products" />
@@ -382,6 +419,45 @@ function Stat({label,value,caption,icon,tone}) {
   return <div className="stat-card"><div className="stat-top"><span>{label}</span><div className={`stat-icon ${tone}`}>{icon}</div></div><div className="stat-value">{value}</div><div className="stat-caption">{caption}</div></div>;
 }
 function PanelTitle({eyebrow,title}) { return <div className="section-title-row"><div><div className="eyebrow">{eyebrow}</div><h2>{title}</h2></div></div>; }
+function CompatibilityList({results}) {
+  if (!results.length) return <div className="empty-state">No products are registered.</div>;
+  return <div className="compatibility-list">{results.map((item,index)=>{
+    const product = item.product || item.Product;
+    const status = item.compatibility || item.Compatibility;
+    const allergens = item.allergenWarnings || item.AllergenWarnings || [];
+    const dietary = item.dietaryWarnings || item.DietaryWarnings || [];
+    const warnings = [...allergens, ...dietary];
+    return <div className="compatibility-item" key={field(product,"barcode","Barcode") || index}>
+      <div className="compatibility-item-heading"><div><strong>{field(product,"name","Name")}</strong><span>{field(product,"barcode","Barcode")}</span></div><span className={`compatibility-status ${String(status).toLowerCase()}`}>{status}</span></div>
+      {warnings.length > 0 && <ul>{warnings.map((warning,i)=><li key={i}>{warning}</li>)}</ul>}
+      {(item.missingNutritionData || item.MissingNutritionData || item.missingIngredients || item.MissingIngredients) && <p className="missing-note">Additional product information is missing. Verify the label before relying on this result.</p>}
+    </div>;
+  })}</div>;
+}
+
+function NutritionStatistics({products,loading}) {
+  if (loading) return <div className="content-panel">Loading nutrition statistics...</div>;
+  const energy = products.filter(p=>p.hasEnergyKcal || p.HasEnergyKcal);
+  const sugars = products.filter(p=>p.hasSugars || p.HasSugars);
+  const salts = products.filter(p=>p.hasSalt || p.HasSalt);
+  const average = energy.length ? energy.reduce((sum,p)=>sum+Number(field(p,"energyKcal","EnergyKcal")),0)/energy.length : null;
+  const topSugar = [...sugars].sort((a,b)=>Number(field(b,"sugars","Sugars"))-Number(field(a,"sugars","Sugars"))).slice(0,3);
+  const lowestSalt = [...salts].sort((a,b)=>Number(field(a,"salt","Salt"))-Number(field(b,"salt","Salt")))[0];
+  const highSugar = sugars.filter(p=>Number(field(p,"sugars","Sugars"))>25);
+  return <section className="content-panel">
+    <PanelTitle eyebrow="NUTRITION INSIGHTS" title="Nutrition statistics" />
+    <div className="stats-grid stats-grid-two">
+      <Stat label="AVERAGE ENERGY" value={average===null ? "N/A" : `${average.toFixed(1)} kcal`} caption={`${energy.length} products with verified energy values`} icon="◉" tone="purple" />
+      <Stat label="PRODUCTS WITH SUGAR > 25G" value={highSugar.length} caption="Per 100g, using available values only" icon="!" tone="blue" />
+    </div>
+    <div className="statistics-columns">
+      <div><h3>Highest sugar products</h3>{topSugar.length ? topSugar.map(p=><p key={field(p,"barcode","Barcode")}>{field(p,"name","Name")} — {field(p,"sugars","Sugars")} g</p>) : <p>No verified sugar values.</p>}</div>
+      <div><h3>Lowest salt product</h3>{lowestSalt ? <p>{field(lowestSalt,"name","Name")} — {field(lowestSalt,"salt","Salt")} g</p> : <p>No verified salt values.</p>}</div>
+    </div>
+    <p className="panel-description">Statistics exclude fields that were not supplied or verified. Missing values are never counted as zero.</p>
+  </section>;
+}
+
 function ComparisonResult({comparison}) {
   const first = comparison.firstProduct || comparison.FirstProduct;
   const second = comparison.secondProduct || comparison.SecondProduct;
