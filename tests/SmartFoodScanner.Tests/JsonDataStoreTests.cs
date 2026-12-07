@@ -1,4 +1,5 @@
 using SmartFoodScanner.API;
+using System;
 using SmartFoodScanner.Core.Models;
 
 namespace SmartFoodScanner.Tests;
@@ -34,7 +35,9 @@ public class JsonDataStoreTests
             product.Ingredients.Add(
                 new Ingredient(1, "Oats", false, false, "Plant"));
             product.Certifications.Add(
-                new Certification("Organic", "Organic label", "Certification Body", true));
+                new Certification(
+                    1, 0, "Organic", "Certification Body", "Verified",
+                    "https://example.org/organic-certificate", DateTime.UtcNow));
 
             JsonDataStore.SaveList(filePath, new[] { product });
             var restored = JsonDataStore.LoadList<Product>(filePath);
