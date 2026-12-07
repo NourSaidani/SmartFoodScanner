@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Text.Json.Serialization;
 
 namespace SmartFoodScanner.Core.Models
 {
@@ -22,6 +23,7 @@ namespace SmartFoodScanner.Core.Models
         public bool IsVerified => string.Equals(
             Status, "Verified", StringComparison.OrdinalIgnoreCase);
 
+        [JsonConstructor]
         public Certification(
             int certificationId,
             int productId,
