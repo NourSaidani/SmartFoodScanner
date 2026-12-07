@@ -35,6 +35,20 @@ namespace SmartFoodScanner.Core.Services
 
             product.Barcode = product.Barcode.Trim();
 
+            ValidateNutritionValue(product.HasEnergyKcal, product.EnergyKcal, "EnergyKcal");
+            ValidateNutritionValue(product.HasProteins, product.Proteins, "Proteins");
+            ValidateNutritionValue(product.HasCarbs, product.Carbs, "Carbs");
+            ValidateNutritionValue(product.HasSugars, product.Sugars, "Sugars");
+            ValidateNutritionValue(product.HasFats, product.Fats, "Fats");
+            ValidateNutritionValue(product.HasSalt, product.Salt, "Salt");
+
+            product.IsNutritionDataComplete =
+                product.HasEnergyKcal && product.HasProteins &&
+                product.HasCarbs && product.HasSugars &&
+                product.HasFats && product.HasSalt;
+            product.IsDataComplete = product.IsNutritionDataComplete &&
+                product.Ingredients != null && product.Ingredients.Count > 0;
+
             if (FindByBarcode(product.Barcode) != null)
             {
                 throw new ArgumentException(
@@ -46,6 +60,14 @@ namespace SmartFoodScanner.Core.Services
                 : _products.Max(p => p.Id) + 1;
 
             _products.Add(product);
+        }
+
+        private static void ValidateNutritionValue(
+            bool isAvailable, double value, string fieldName)
+        {
+            if (isAvailable && (!double.IsFinite(value) || value < 0))
+                throw new ArgumentException(
+                    $"{fieldName} must be a finite, non-negative value when provided.");
         }
 
         // 2. Retrieve all products
