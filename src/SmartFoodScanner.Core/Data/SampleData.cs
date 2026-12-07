@@ -64,11 +64,13 @@ public static class SampleData
         var vegetarian = CreateProfile(1, "Vegetarian Demo", "Vegetarian");
         vegetarian.IsVegetarian = true;
         vegetarian.DietaryRestrictions.Add("Vegetarian");
+        vegetarian.Allergies.Add("peanuts");
 
         var vegan = CreateProfile(2, "Vegan Demo", "Vegan");
         vegan.IsVegan = true;
         vegan.IsVegetarian = true;
         vegan.DietaryRestrictions.Add("Vegan");
+        vegan.Allergies.Add("milk");
 
         var glutenFree = CreateProfile(3, "Gluten-Free Demo", "GlutenFree");
         glutenFree.DietaryRestrictions.Add("GlutenFree");
