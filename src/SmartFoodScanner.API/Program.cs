@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using SmartFoodScanner.API;
+using SmartFoodScanner.Core.Data;
 using SmartFoodScanner.Core.Models;
 using SmartFoodScanner.Core.Services;
 
