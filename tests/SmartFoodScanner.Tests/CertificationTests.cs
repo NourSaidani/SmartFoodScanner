@@ -53,6 +53,24 @@ public class CertificationTests
         Assert.False(certification.IsVerified);
     }
 
+    [Theory]
+    [InlineData(false, "Declared")]
+    [InlineData(true, "NeedsVerification")]
+    public void Certification_LoadsLegacyJsonWithoutClaimingUnverifiedRecordsAreVerified(
+        bool oldVerifiedFlag, string expectedStatus)
+    {
+        string json = $"""[{"Name":"Halal","Description":"Legacy evidence note","IssuingOrganization":"Legacy Issuer","IsVerified":{{oldVerifiedFlag.ToString().ToLowerInvariant()}}}]""";
+
+        var restored = JsonSerializer.Deserialize<Certification[]>(json);
+
+        Assert.NotNull(restored);
+        Assert.Single(restored);
+        Assert.Equal("Halal", restored[0].Type);
+        Assert.Equal("Legacy Issuer", restored[0].Issuer);
+        Assert.Equal("Legacy evidence note", restored[0].EvidenceUrl);
+        Assert.Equal(expectedStatus, restored[0].Status);
+    }
+
     [Fact]
     public void Certification_RoundTripsThroughJson()
     {
