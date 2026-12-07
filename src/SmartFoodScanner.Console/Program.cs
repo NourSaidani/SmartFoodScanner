@@ -192,9 +192,11 @@ namespace SmartFoodScanner.ConsoleApp
                     string certificationName = ReadRequired("Certification name: ");
                     string description = ReadRequired("Description: ");
                     string issuer = ReadRequired("Issuing organization: ");
+                    bool verified = ReadYesNo(
+                        "Has this certification been checked against supporting documentation? (y/n): ");
 
                     product.Certifications.Add(
-                        new Certification(certificationName, description, issuer));
+                        new Certification(certificationName, description, issuer, verified));
                 }
 
                 product.IsDataComplete = product.IsNutritionDataComplete && count > 0;
