@@ -173,17 +173,21 @@ namespace SmartFoodScanner.Core.Services
             if (FindAllergenWarnings(product, user).Count > 0)
                 return CompatibilityStatus.Incompatible;
 
-            if (product.Ingredients == null ||
-                product.Ingredients.Count == 0 ||
-                !product.IsDataComplete)
+            if (product.Ingredients == null)
                 return CompatibilityStatus.NeedsVerification;
 
             List<string> warnings =
                 FindDietaryWarnings(product, user);
 
-            if (warnings.Any(w =>
-                !w.Contains("Balanced nutritional assessment")))
+            bool hasDefiniteViolation = warnings.Any(w =>
+                !w.Contains("cannot be verified", StringComparison.OrdinalIgnoreCase) &&
+                !w.Contains("requires verification", StringComparison.OrdinalIgnoreCase));
+
+            if (hasDefiniteViolation)
                 return CompatibilityStatus.Incompatible;
+
+            if (product.Ingredients.Count == 0 || !product.IsDataComplete)
+                return CompatibilityStatus.NeedsVerification;
 
             if (warnings.Count > 0)
                 return CompatibilityStatus.NeedsVerification;
