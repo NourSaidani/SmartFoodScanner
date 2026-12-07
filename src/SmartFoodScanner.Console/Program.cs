@@ -163,6 +163,20 @@ namespace SmartFoodScanner.ConsoleApp
                             allergen, animalOrigin, origin));
                 }
 
+                int certificationCount =
+                    ReadInt("Number of certifications: ", 0);
+
+                for (int i = 0; i < certificationCount; i++)
+                {
+                    Console.WriteLine($"\\n--- Certification {i + 1} ---");
+                    string certificationName = ReadRequired("Certification name: ");
+                    string description = ReadRequired("Description: ");
+                    string issuer = ReadRequired("Issuing organization: ");
+
+                    product.Certifications.Add(
+                        new Certification(certificationName, description, issuer));
+                }
+
                 product.IsNutritionDataComplete = true;
                 product.IsDataComplete = count > 0;
                 manager.AddProduct(product);
