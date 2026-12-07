@@ -20,8 +20,8 @@ const navigation = [
 
 const emptyProduct = {
   name: "", brand: "", barcode: "", category: "",
-  energyKcal: "0", proteins: "0", carbs: "0",
-  sugars: "0", fats: "0", salt: "0", ingredients: "",
+  energyKcal: "", proteins: "", carbs: "",
+  sugars: "", fats: "", salt: "", ingredients: "",
 };
 
 const emptyProfile = {
@@ -29,6 +29,10 @@ const emptyProfile = {
   isVegetarian: false, isVegan: false, maxSugar: "25",
   maxSalt: "5", allergies: "", dietaryRestrictions: "",
 };
+
+function optionalNumber(value) {
+  return value.trim() === "" ? null : Number(value);
+}
 
 function field(item, lower, upper) {
   return item?.[lower] ?? item?.[upper] ?? "";
@@ -120,12 +124,12 @@ function App() {
         Brand: productForm.brand.trim(),
         Barcode: productForm.barcode.trim(),
         Category: productForm.category.trim() || "Uncategorized",
-        EnergyKcal: Number(productForm.energyKcal),
-        Proteins: Number(productForm.proteins),
-        Carbs: Number(productForm.carbs),
-        Sugars: Number(productForm.sugars),
-        Fats: Number(productForm.fats),
-        Salt: Number(productForm.salt),
+        EnergyKcal: optionalNumber(productForm.energyKcal),
+        Proteins: optionalNumber(productForm.proteins),
+        Carbs: optionalNumber(productForm.carbs),
+        Sugars: optionalNumber(productForm.sugars),
+        Fats: optionalNumber(productForm.fats),
+        Salt: optionalNumber(productForm.salt),
         Ingredients: productForm.ingredients.split(",").map(x => x.trim()).filter(Boolean)
           .map(name => ({ Name: name, IsAllergen: false, IsAnimalOrigin: false, OriginStatus: "Unknown" })),
       };
