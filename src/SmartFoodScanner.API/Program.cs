@@ -268,6 +268,25 @@ app.MapGet("/api/profiles/{userId:int}", (int userId) =>
         : Results.Ok(profile);
 });
 
+app.MapGet("/api/profiles/{userId:int}/compatibility", (int userId) =>
+{
+    var profile = profiles.FirstOrDefault(p => p.UserId == userId);
+    if (profile == null)
+        return Results.NotFound(new { error = "Dietary profile not found." });
+
+    var results = manager.GetAllProducts().Select(product => new
+    {
+        Product = product,
+        Compatibility = manager.CheckCompatibility(product, profile).ToString(),
+        AllergenWarnings = manager.GetAllergenWarnings(product, profile),
+        DietaryWarnings = manager.GetDietaryWarnings(product, profile),
+        MissingNutritionData = !product.IsNutritionDataComplete,
+        MissingIngredients = product.Ingredients == null || product.Ingredients.Count == 0
+    }).ToList();
+
+    return Results.Ok(results);
+});
+
 // =====================================================
 // PRODUCT ANALYSIS ENDPOINT
 // =====================================================
