@@ -55,6 +55,21 @@ namespace SmartFoodScanner.Tests
         }
 
         [Fact]
+        public void GenerateProductReport_MissingData_ExplainsWhatMustBeVerified()
+        {
+            var manager = new ProductManager();
+            var product = new Product("Unknown Snack", "Unknown Brand", "112233");
+            var user = new UserProfile("Test User");
+
+            var report = manager.GenerateProductReport(product, user);
+
+            Assert.Contains(report, line => line.Contains("NeedsVerification"));
+            Assert.Contains(report, line => line.Contains("Missing verified nutritional values"));
+            Assert.Contains(report, line => line.Contains("Ingredient list is missing"));
+            Assert.Contains(report, line => line.Contains("Nutrition Grade: N/A"));
+        }
+
+        [Fact]
         public void GenerateProductReport_AllergenProduct_ShowsWarning()
         {
             // Arrange
