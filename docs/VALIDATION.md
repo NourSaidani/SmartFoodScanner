@@ -57,7 +57,7 @@ Les tests xUnit couvrent les modèles, les règles de compatibilité, les allerg
 
 Le script `tests/api-smoke.sh` démarre l'API compilée et vérifie les routes HTTP, le catalogue, les profils, l'analyse explicable, les comparaisons, les recherches, les erreurs, la création de produits et les certifications.
 
-Dernière validation complète observée sur GitHub Actions : **60 tests xUnit réussis, 0 échec**, tests HTTP de l'API réussis, lint React réussi et build de production React réussi. Le workflow a également été relancé après les dernières modifications de code.
+Dernière validation complète observée sur GitHub Actions : **63 tests xUnit réussis, 0 échec**, tests HTTP de l'API réussis, lint React réussi et build de production React réussi. Le workflow a également été relancé après les dernières modifications de code.
 
 Les workflows GitHub Actions exécutent :
 1. restauration et compilation .NET ;
