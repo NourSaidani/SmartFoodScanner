@@ -40,6 +40,25 @@ public class CertificationTests
                 1, 1, "Organic", "Issuer", "Verified", "", DateTime.UtcNow));
     }
 
+    [Fact]
+    public void Certification_LegacyBooleanCannotProveVerification()
+    {
+        var certification = new Certification(
+            "Halal", "A user-entered note", "Issuer", true);
+
+        Assert.Equal("NeedsVerification", certification.Status);
+        Assert.False(certification.IsVerified);
+    }
+
+    [Fact]
+    public void Certification_RejectsNonHttpEvidenceForVerifiedStatus()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            new Certification(
+                1, 1, "Organic", "Issuer", "Verified",
+                "javascript:alert(1)", DateTime.UtcNow));
+    }
+
     [Theory]
     [InlineData("Declared")]
     [InlineData("NeedsVerification")]
