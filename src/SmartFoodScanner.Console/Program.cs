@@ -217,18 +217,33 @@ namespace SmartFoodScanner.ConsoleApp
                 for (int i = 0; i < certificationCount; i++)
                 {
                     Console.WriteLine($"\n--- Certification {i + 1} ---");
-                    string certificationName = ReadRequired("Certification name: ");
-                    string description = ReadRequired("Description: ");
+                    string certificationName = ReadRequired("Certification type: ");
                     string issuer = ReadRequired("Issuing organization: ");
-                    bool verified = ReadYesNo(
-                        "Has this certification been checked against supporting documentation? (y/n): ");
+                    string status = ReadRequired(
+                        "Status (Verified, Declared, NeedsVerification, IngredientFlagged): ");
+                    string evidenceUrl = ReadRequired(
+                        "Evidence URL/reference (enter NONE if unavailable): ");
+                    if (evidenceUrl.Equals("NONE", StringComparison.OrdinalIgnoreCase))
+                        evidenceUrl = string.Empty;
 
-                    product.Certifications.Add(
-                        new Certification(certificationName, description, issuer, verified));
+                    DateTime? checkedAt = null;
+                    if (status.Equals("Verified", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string dateInput = ReadRequired("Checked date (yyyy-MM-dd): ");
+                        if (!DateTime.TryParse(dateInput, out DateTime parsedDate))
+                            throw new ArgumentException("The certification checked date is invalid.");
+                        checkedAt = parsedDate;
+                    }
+
+                    product.Certifications.Add(new Certification(
+                        i + 1, 0, certificationName, issuer, status,
+                        evidenceUrl, checkedAt));
                 }
 
                 product.IsDataComplete = product.IsNutritionDataComplete && count > 0;
                 manager.AddProduct(product);
+                foreach (Certification certification in product.Certifications)
+                    certification.ProductId = product.Id;
 
                 Console.WriteLine("\nProduct added successfully!");
             }
@@ -325,8 +340,25 @@ namespace SmartFoodScanner.ConsoleApp
             Console.WriteLine($"Salt: {(product.HasSalt ? product.Salt + " g" : "Not provided")}");
             Console.WriteLine($"Ingredients: {product.Ingredients.Count}");
 
-            foreach (var ingredient in product.Ingredients)
+            foreach (var ingredient in product.Ingredients ?? new List<Ingredient>())
                 Console.WriteLine($"- {ingredient.Name}");
+
+            if (product.TraceAllergens.Count > 0)
+            {
+                Console.WriteLine("Possible traces:");
+                foreach (string trace in product.TraceAllergens)
+                    Console.WriteLine($"- May contain {trace}");
+            }
+
+            Console.WriteLine("Certification information:");
+            if (product.Certifications.Count == 0)
+                Console.WriteLine("- No certification records supplied.");
+            else
+            {
+                foreach (Certification certification in product.Certifications)
+                    Console.WriteLine($"- {certification.Type} | {certification.Issuer} | {certification.Status} | Evidence: {(string.IsNullOrWhiteSpace(certification.EvidenceUrl) ? "Not supplied" : certification.EvidenceUrl)}");
+            }
+            Console.WriteLine("Note: Ingredient analysis is not official proof of Halal certification.");
         }
 
         // DIETARY PROFILE MANAGEMENT
