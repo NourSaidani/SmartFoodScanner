@@ -619,3 +619,10 @@ button { cursor: pointer; }
 @media (max-width: 650px) {
   .comparison-row { grid-template-columns: minmax(88px, 1.1fr) repeat(3, minmax(0, 1fr)); gap: 5px; padding: 9px 7px; font-size: 9px; }
 }
+
+.analysis-detail-block { border: 1px solid var(--border); border-radius: 10px; padding: 12px 15px; margin: 12px 0; background: #FFFCFA; }
+.analysis-detail-block h3 { margin: 0 0 8px; font-size: 13px; }
+.analysis-detail-block ul { margin: 0; padding-left: 19px; }
+.analysis-detail-block li { margin: 4px 0; font-size: 12px; line-height: 1.5; }
+.analysis-detail-block.alert { border-color: #E9A7AF; background: #FFF3F4; color: #913846; }
+.analysis-detail-block.warning { border-color: #E9C98D; background: #FFFAEF; color: #805B1D; }
