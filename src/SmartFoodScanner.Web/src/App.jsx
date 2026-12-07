@@ -537,7 +537,7 @@ function Scanner({barcode,setBarcode,onSubmit,searching,selectedProduct}) {
       </div>
       <div className="scanner-info-columns">
         <div><strong>Ingredients</strong><p>{(selectedProduct.ingredients || selectedProduct.Ingredients || []).map(item=>item.name || item.Name).join(", ") || "Not provided"}</p></div>
-        <div><strong>Certifications</strong><p>{(selectedProduct.certifications || selectedProduct.Certifications || []).map(item => `${item.name || item.Name} — ${item.isVerified || item.IsVerified ? "Verified" : "Not verified"}`).join(", ") || "No certification information"}</p></div>
+        <div><strong>Certifications and evidence</strong>{(selectedProduct.certifications || selectedProduct.Certifications || []).length ? (selectedProduct.certifications || selectedProduct.Certifications).map((item,index) => <p key={item.certificationId || item.CertificationId || index}>{item.type || item.Type || item.name || item.Name} — {item.status || item.Status || (item.isVerified || item.IsVerified ? "Verified" : "Declared")} · {item.issuer || item.Issuer || item.issuingOrganization || item.IssuingOrganization}{(item.evidenceUrl || item.EvidenceUrl) ? <> · <a href={item.evidenceUrl || item.EvidenceUrl} target="_blank" rel="noreferrer">Evidence</a></> : " · No evidence supplied"}</p>) : <p>No certification information. Ingredient analysis is not official proof of Halal certification.</p>}</div>
         <div><strong>Possible traces</strong><p>{(selectedProduct.traceAllergens || selectedProduct.TraceAllergens || []).join(", ") || "No trace information provided"}</p></div>
       </div>
     </div>}
