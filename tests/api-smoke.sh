@@ -76,7 +76,7 @@ assert result["firstOnlyIngredients"], "First-only ingredient list is missing"
 print("Differences and N/A handling verified")
 PY
 
-echo "[5/9] Profile compatibility overview"
+echo "[5/11] Profile compatibility overview"
 curl --silent --show-error --fail "$BASE_URL/api/profiles/2/compatibility" -o /tmp/sfs-compatibility.json
 python3 - <<'PY'
 import json
@@ -85,7 +85,7 @@ assert len(results) >= 5
 assert any(item["compatibility"] == "Incompatible" for item in results)
 PY
 
-echo "[6/9] Name search"
+echo "[6/11] Name search"
 curl --silent --show-error --fail \
   "$BASE_URL/api/products/search?name=chocolate" -o /tmp/sfs-search.json
 python3 - <<'PY'
@@ -94,11 +94,11 @@ results = json.load(open("/tmp/sfs-search.json", encoding="utf-8"))
 assert len(results) == 1 and results[0]["barcode"] == "100001"
 PY
 
-echo "[7/9] Unknown barcode returns 404"
+echo "[7/11] Unknown barcode returns 404"
 missing_status=$(curl --silent --output /tmp/sfs-missing.json --write-out "%{http_code}" "$BASE_URL/api/products/does-not-exist")
 test "$missing_status" = "404"
 
-echo "[8/9] Duplicate barcode rejection"
+echo "[8/11] Duplicate barcode rejection"
 duplicate_status=$(curl --silent --output /tmp/sfs-duplicate.json --write-out "%{http_code}" \
   -H "Content-Type: application/json" \
   -d '{"Name":"Duplicate","Brand":"Test","Barcode":"100001","Category":"Test","Ingredients":[]}' \
