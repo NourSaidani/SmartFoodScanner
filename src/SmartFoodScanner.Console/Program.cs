@@ -117,19 +117,29 @@ namespace SmartFoodScanner.ConsoleApp
 
                 product.Category = ReadRequired("Category: ");
 
-                bool hasNutritionData =
-                    ReadYesNo("Do you have verified nutrition values per 100g? (y/n): ");
+                Console.WriteLine("\nEnter verified nutrition values per 100g; press Enter to leave a value unavailable.");
+                double? energy = ReadOptionalDouble("Energy (kcal): ");
+                double? proteins = ReadOptionalDouble("Proteins (g): ");
+                double? carbs = ReadOptionalDouble("Carbohydrates (g): ");
+                double? sugars = ReadOptionalDouble("Sugars (g): ");
+                double? fats = ReadOptionalDouble("Fats (g): ");
+                double? salt = ReadOptionalDouble("Salt (g): ");
 
-                if (hasNutritionData)
-                {
-                    Console.WriteLine("\nNutrition values per 100g:");
-                    product.EnergyKcal = ReadDouble("Energy (kcal): ");
-                    product.Proteins = ReadDouble("Proteins (g): ");
-                    product.Carbs = ReadDouble("Carbohydrates (g): ");
-                    product.Sugars = ReadDouble("Sugars (g): ");
-                    product.Fats = ReadDouble("Fats (g): ");
-                    product.Salt = ReadDouble("Salt (g): ");
-                }
+                product.EnergyKcal = energy ?? 0;
+                product.Proteins = proteins ?? 0;
+                product.Carbs = carbs ?? 0;
+                product.Sugars = sugars ?? 0;
+                product.Fats = fats ?? 0;
+                product.Salt = salt ?? 0;
+                product.HasEnergyKcal = energy.HasValue;
+                product.HasProteins = proteins.HasValue;
+                product.HasCarbs = carbs.HasValue;
+                product.HasSugars = sugars.HasValue;
+                product.HasFats = fats.HasValue;
+                product.HasSalt = salt.HasValue;
+                product.IsNutritionDataComplete =
+                    energy.HasValue && proteins.HasValue && carbs.HasValue &&
+                    sugars.HasValue && fats.HasValue && salt.HasValue;
 
                 int count = ReadInt("Number of ingredients: ", 0);
 
@@ -187,8 +197,7 @@ namespace SmartFoodScanner.ConsoleApp
                         new Certification(certificationName, description, issuer));
                 }
 
-                product.IsNutritionDataComplete = hasNutritionData;
-                product.IsDataComplete = hasNutritionData && count > 0;
+                product.IsDataComplete = product.IsNutritionDataComplete && count > 0;
                 manager.AddProduct(product);
 
                 Console.WriteLine("\nProduct added successfully!");
@@ -589,6 +598,24 @@ namespace SmartFoodScanner.ConsoleApp
                     return value;
 
                 Console.WriteLine("Please enter a valid number.");
+            }
+        }
+
+        static double? ReadOptionalDouble(string message)
+        {
+            while (true)
+            {
+                Console.Write(message);
+                string input = (Console.ReadLine() ?? "").Trim();
+
+                if (input.Length == 0)
+                    return null;
+
+                if (double.TryParse(input, out double value) &&
+                    value >= 0 && double.IsFinite(value))
+                    return value;
+
+                Console.WriteLine("Enter a valid non-negative number or press Enter to skip.");
             }
         }
 
