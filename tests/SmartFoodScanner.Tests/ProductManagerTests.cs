@@ -1,5 +1,6 @@
 
 using System;
+using SmartFoodScanner.Core.Exceptions;
 using SmartFoodScanner.Core.Models;
 using SmartFoodScanner.Core.Services;
 using Xunit;
@@ -18,9 +19,35 @@ namespace SmartFoodScanner.Tests
         [Fact]
         public void AddProduct_EmptyName_ThrowsException()
         {
-            // Arrange, Act & Assert
             Assert.Throws<ArgumentException>(
                 () => new Product("", "Test Brand", "123456"));
+        }
+
+        [Fact]
+        public void AddProduct_DuplicateBarcode_ThrowsException()
+        {
+            _manager.AddProduct(new Product("First", "Brand A", "123456"));
+
+            Assert.Throws<ArgumentException>(() =>
+                _manager.AddProduct(new Product("Second", "Brand B", "123456")));
+        }
+
+        [Fact]
+        public void GetByBarcodeOrThrow_UnknownBarcode_ThrowsProductNotFoundException()
+        {
+            Assert.Throws<ProductNotFoundException>(
+                () => _manager.GetByBarcodeOrThrow("missing"));
+        }
+
+        [Fact]
+        public void GetByBarcodeOrThrow_ExistingBarcode_ReturnsProduct()
+        {
+            var product = new Product("Oat Cereal", "Healthy Brand", "987654");
+            _manager.AddProduct(product);
+
+            var result = _manager.GetByBarcodeOrThrow("987654");
+
+            Assert.Same(product, result);
         }
     }
 }
