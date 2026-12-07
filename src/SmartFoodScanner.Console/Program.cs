@@ -163,7 +163,8 @@ namespace SmartFoodScanner.ConsoleApp
                             allergen, animalOrigin, origin));
                 }
 
-                product.IsDataComplete = true;
+                product.IsNutritionDataComplete = true;
+                product.IsDataComplete = count > 0;
                 manager.AddProduct(product);
 
                 Console.WriteLine("\nProduct added successfully!");
