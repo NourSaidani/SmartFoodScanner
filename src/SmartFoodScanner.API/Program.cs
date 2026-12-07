@@ -160,6 +160,12 @@ app.MapPost("/api/products", (CreateProductRequest request) =>
             (!double.IsFinite(value.Value) || value.Value < 0)))
             return Results.BadRequest(new { error = "Nutritional values must be finite, non-negative numbers." });
 
+        product.HasEnergyKcal = request.EnergyKcal.HasValue;
+        product.HasProteins = request.Proteins.HasValue;
+        product.HasCarbs = request.Carbs.HasValue;
+        product.HasSugars = request.Sugars.HasValue;
+        product.HasFats = request.Fats.HasValue;
+        product.HasSalt = request.Salt.HasValue;
         product.IsNutritionDataComplete = nutritionValues.All(value => value.HasValue);
         product.IsDataComplete = product.IsNutritionDataComplete &&
             product.Ingredients.Count > 0;
