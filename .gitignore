@@ -1,0 +1,36 @@
+﻿# .NET
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+
+# Node / React
+**/node_modules/
+**/dist/
+**/.vite/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Secrets and certificates
+.env
+.env.*
+!.env.example
+secrets.json
+**/secrets/
+*.pfx
+*.key
+*.pem
+
+# Logs and temporary files
+*.log
+*.tmp
+*.zip
+
+# IDE
+.idea/
+.vscode/

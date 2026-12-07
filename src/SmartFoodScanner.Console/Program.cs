@@ -1,0 +1,535 @@
+﻿
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using SmartFoodScanner.Core.Models;
+using SmartFoodScanner.Core.Services;
+
+namespace SmartFoodScanner.ConsoleApp
+{
+    internal class Program
+    {
+        private static readonly ProductManager manager = new ProductManager();
+        private static readonly List<UserProfile> profiles = new List<UserProfile>();
+
+        static void Main(string[] args)
+        {
+            bool running = true;
+
+            while (running)
+            {
+                Console.Clear();
+                Console.WriteLine("================================");
+                Console.WriteLine("       SMART FOOD SCANNER");
+                Console.WriteLine("================================");
+                Console.WriteLine("1. Manage Products");
+                Console.WriteLine("2. Manage Dietary Profiles");
+                Console.WriteLine("3. Analyze a Food Product");
+                Console.WriteLine("4. Statistics and Reports");
+                Console.WriteLine("0. Exit");
+                Console.WriteLine("================================");
+
+                Console.Write("Choose an option: ");
+
+                switch (Console.ReadLine())
+                {
+                    case "1":
+                        ProductMenu();
+                        break;
+                    case "2":
+                        ProfileMenu();
+                        break;
+                    case "3":
+                        AnalyzeProduct();
+                        break;
+                    case "4":
+                        StatisticsMenu();
+                        break;
+                    case "0":
+                        running = false;
+                        Console.WriteLine("Thank you for using SmartFoodScanner!");
+                        break;
+                    default:
+                        Console.WriteLine("Invalid option.");
+                        Pause();
+                        break;
+                }
+            }
+        }
+
+        // PRODUCT MANAGEMENT
+        static void ProductMenu()
+        {
+            bool back = false;
+
+            while (!back)
+            {
+                Console.Clear();
+                Console.WriteLine("===== PRODUCT MANAGEMENT =====");
+                Console.WriteLine("1. Add Product");
+                Console.WriteLine("2. Display All Products");
+                Console.WriteLine("3. Search Product by Barcode");
+                Console.WriteLine("4. Search Product by Name");
+                Console.WriteLine("0. Back");
+                Console.Write("Choose: ");
+
+                switch (Console.ReadLine())
+                {
+                    case "1":
+                        AddProduct();
+                        break;
+                    case "2":
+                        DisplayProducts();
+                        break;
+                    case "3":
+                        SearchByBarcode();
+                        break;
+                    case "4":
+                        SearchByName();
+                        break;
+                    case "0":
+                        back = true;
+                        break;
+                    default:
+                        Console.WriteLine("Invalid option.");
+                        Pause();
+                        break;
+                }
+            }
+        }
+
+        static void AddProduct()
+        {
+            Console.Clear();
+            Console.WriteLine("===== ADD NEW PRODUCT =====");
+
+            string name = ReadRequired("Product name: ");
+            string brand = ReadRequired("Brand: ");
+            string barcode = ReadRequired("Barcode: ");
+
+            try
+            {
+                Product product = new Product(name, brand, barcode);
+
+                product.Category = ReadRequired("Category: ");
+
+                Console.WriteLine("\nNutrition values per 100g:");
+                product.EnergyKcal = ReadDouble("Energy (kcal): ");
+                product.Proteins = ReadDouble("Proteins (g): ");
+                product.Carbs = ReadDouble("Carbohydrates (g): ");
+                product.Sugars = ReadDouble("Sugars (g): ");
+                product.Fats = ReadDouble("Fats (g): ");
+                product.Salt = ReadDouble("Salt (g): ");
+
+                int count = ReadInt("Number of ingredients: ", 0);
+
+                for (int i = 0; i < count; i++)
+                {
+                    Console.WriteLine($"\n--- Ingredient {i + 1} ---");
+
+                    string ingredientName =
+                        ReadRequired("Ingredient name: ");
+
+                    bool allergen = ReadYesNo("Is it an allergen? (y/n): ");
+                    bool animalOrigin = ReadYesNo("Is it of animal origin? (y/n): ");
+
+                    string origin;
+
+                    do
+                    {
+                        origin = ReadRequired(
+                            "Origin (Animal, Plant, Unknown): ");
+
+                        if (!origin.Equals("Animal", StringComparison.OrdinalIgnoreCase)
+                            && !origin.Equals("Plant", StringComparison.OrdinalIgnoreCase)
+                            && !origin.Equals("Unknown", StringComparison.OrdinalIgnoreCase))
+                        {
+                            Console.WriteLine("Invalid origin.");
+                        }
+                    }
+                    while (!origin.Equals("Animal", StringComparison.OrdinalIgnoreCase)
+                        && !origin.Equals("Plant", StringComparison.OrdinalIgnoreCase)
+                        && !origin.Equals("Unknown", StringComparison.OrdinalIgnoreCase));
+
+                    origin = origin.ToLowerInvariant() switch
+                    {
+                        "animal" => "Animal",
+                        "plant" => "Plant",
+                        _ => "Unknown"
+                    };
+
+                    product.Ingredients.Add(
+                        new Ingredient(i + 1, ingredientName,
+                            allergen, animalOrigin, origin));
+                }
+
+                product.IsDataComplete = true;
+                manager.AddProduct(product);
+
+                Console.WriteLine("\nProduct added successfully!");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"\nUnable to add product: {ex.Message}");
+            }
+
+            Pause();
+        }
+
+        static void DisplayProducts()
+        {
+            Console.Clear();
+            Console.WriteLine("===== ALL PRODUCTS =====");
+
+            var products = manager.GetAllProducts();
+
+            if (products.Count == 0)
+            {
+                Console.WriteLine("No products available.");
+            }
+            else
+            {
+                foreach (var product in products)
+                {
+                    Console.WriteLine(
+                        $"{product.Name} | {product.Brand} | Barcode: {product.Barcode}");
+                }
+            }
+
+            Pause();
+        }
+
+        static void SearchByBarcode()
+        {
+            string barcode = ReadRequired("Enter barcode: ");
+            var product = manager.FindByBarcode(barcode);
+
+            if (product == null)
+                Console.WriteLine("Product not found.");
+            else
+                DisplayProductDetails(product);
+
+            Pause();
+        }
+
+        static void SearchByName()
+        {
+            string name = ReadRequired("Enter product name: ");
+            var results = manager.FindByName(name);
+
+            if (results.Count == 0)
+                Console.WriteLine("No matching products found.");
+
+            foreach (var product in results)
+                DisplayProductDetails(product);
+
+            Pause();
+        }
+
+        static void DisplayProductDetails(Product product)
+        {
+            Console.WriteLine("\n===== PRODUCT DETAILS =====");
+            Console.WriteLine($"Name: {product.Name}");
+            Console.WriteLine($"Brand: {product.Brand}");
+            Console.WriteLine($"Barcode: {product.Barcode}");
+            Console.WriteLine($"Category: {product.Category}");
+            Console.WriteLine($"Energy: {product.EnergyKcal} kcal");
+            Console.WriteLine($"Proteins: {product.Proteins} g");
+            Console.WriteLine($"Carbohydrates: {product.Carbs} g");
+            Console.WriteLine($"Sugars: {product.Sugars} g");
+            Console.WriteLine($"Fats: {product.Fats} g");
+            Console.WriteLine($"Salt: {product.Salt} g");
+            Console.WriteLine($"Ingredients: {product.Ingredients.Count}");
+
+            foreach (var ingredient in product.Ingredients)
+                Console.WriteLine($"- {ingredient.Name}");
+        }
+
+        // DIETARY PROFILE MANAGEMENT
+        static void ProfileMenu()
+        {
+            bool back = false;
+
+            while (!back)
+            {
+                Console.Clear();
+                Console.WriteLine("===== DIETARY PROFILES =====");
+                Console.WriteLine("1. Create Profile");
+                Console.WriteLine("2. Display Profiles");
+                Console.WriteLine("0. Back");
+                Console.Write("Choose: ");
+
+                switch (Console.ReadLine())
+                {
+                    case "1":
+                        CreateProfile();
+                        break;
+                    case "2":
+                        DisplayProfiles();
+                        break;
+                    case "0":
+                        back = true;
+                        break;
+                    default:
+                        Console.WriteLine("Invalid option.");
+                        Pause();
+                        break;
+                }
+            }
+        }
+
+        static void CreateProfile()
+        {
+            Console.Clear();
+            Console.WriteLine("===== CREATE DIETARY PROFILE =====");
+
+            string name = ReadRequired("Full name: ");
+
+            UserProfile profile = new UserProfile(name);
+
+            profile.UserId = profiles.Count + 1;
+            profile.Age = ReadInt("Age: ", 1);
+
+            Console.WriteLine("Diet type:");
+            Console.WriteLine("1. Balanced");
+            Console.WriteLine("2. Vegetarian");
+            Console.WriteLine("3. Vegan");
+            Console.WriteLine("4. Other");
+
+            switch (ReadInt("Choose: ", 1, 4))
+            {
+                case 1:
+                    profile.DietType = "Balanced";
+                    break;
+                case 2:
+                    profile.DietType = "Vegetarian";
+                    profile.IsVegetarian = true;
+                    break;
+                case 3:
+                    profile.DietType = "Vegan";
+                    profile.IsVegan = true;
+                    profile.IsVegetarian = true;
+                    break;
+                case 4:
+                    profile.DietType = ReadRequired("Specify diet type: ");
+                    break;
+            }
+
+            profile.MaxSugar = ReadDouble("Maximum sugar (g): ");
+            profile.MaxSalt = ReadDouble("Maximum salt (g): ");
+
+            int allergyCount = ReadInt("Number of allergies: ", 0);
+
+            for (int i = 0; i < allergyCount; i++)
+                profile.Allergies.Add(ReadRequired($"Allergy {i + 1}: "));
+
+            int restrictionCount =
+                ReadInt("Number of dietary restrictions: ", 0);
+
+            for (int i = 0; i < restrictionCount; i++)
+                profile.DietaryRestrictions.Add(
+                    ReadRequired($"Restriction {i + 1}: "));
+
+            profiles.Add(profile);
+
+            Console.WriteLine("\nProfile created successfully!");
+            Pause();
+        }
+
+        static void DisplayProfiles()
+        {
+            Console.WriteLine("\n===== REGISTERED PROFILES =====");
+
+            if (profiles.Count == 0)
+            {
+                Console.WriteLine("No profiles available.");
+            }
+
+            foreach (var profile in profiles)
+            {
+                Console.WriteLine(
+                    $"ID: {profile.UserId} | Name: {profile.FullName} | Diet: {profile.DietType}");
+                Console.WriteLine($"Allergies: {string.Join(", ", profile.Allergies)}");
+            }
+
+            Pause();
+        }
+
+        // FOOD PRODUCT ANALYSIS
+        static void AnalyzeProduct()
+        {
+            Console.Clear();
+            Console.WriteLine("===== FOOD PRODUCT ANALYSIS =====");
+
+            if (manager.GetTotalProductCount() == 0)
+            {
+                Console.WriteLine("Please add products first.");
+                Pause();
+                return;
+            }
+
+            string barcode = ReadRequired("Enter product barcode: ");
+            var product = manager.FindByBarcode(barcode);
+
+            if (product == null)
+            {
+                Console.WriteLine("Product not found.");
+                Pause();
+                return;
+            }
+
+            Console.WriteLine("\n===== NUTRITIONAL ANALYSIS =====");
+            Console.WriteLine($"Product: {product.Name}");
+            Console.WriteLine($"Nutrition grade: {manager.GetNutritionGrade(product)}");
+            Console.WriteLine(manager.GetNutritionalAssessment(product));
+
+            if (profiles.Count == 0)
+            {
+                Console.WriteLine("\nNo dietary profiles registered.");
+                Pause();
+                return;
+            }
+
+            Console.WriteLine("\nSelect a dietary profile:");
+
+            for (int i = 0; i < profiles.Count; i++)
+                Console.WriteLine($"{i + 1}. {profiles[i].FullName}");
+
+            int choice = ReadInt("Profile number: ", 1, profiles.Count);
+            UserProfile selectedProfile = profiles[choice - 1];
+
+            var compatibility =
+                manager.CheckCompatibility(product, selectedProfile);
+
+            Console.WriteLine("\n===== COMPATIBILITY RESULT =====");
+            Console.WriteLine($"User: {selectedProfile.FullName}");
+            Console.WriteLine($"Compatibility: {compatibility}");
+
+            Console.WriteLine("\n===== COMPLETE PRODUCT REPORT =====");
+
+            List<string> report =
+                manager.GenerateProductReport(product, selectedProfile);
+
+            foreach (string line in report)
+                Console.WriteLine(line);
+
+            Pause();
+        }
+
+        // STATISTICS AND REPORTS
+        static void StatisticsMenu()
+        {
+            Console.Clear();
+            Console.WriteLine("===== STATISTICS AND REPORTS =====");
+
+            Console.WriteLine(
+                $"Total products: {manager.GetTotalProductCount()}");
+
+            Console.WriteLine(
+                $"Total dietary profiles: {profiles.Count}");
+
+            if (manager.GetTotalProductCount() > 0)
+            {
+                Console.WriteLine(
+                    $"Average calories: {manager.GetAverageCalories():F2} kcal");
+
+                var lowestSalt = manager.GetProductWithLowestSalt();
+
+                if (lowestSalt != null)
+                    Console.WriteLine(
+                        $"Lowest salt product: {lowestSalt.Name} ({lowestSalt.Salt} g)");
+
+                Console.WriteLine("\nTop three sugary products:");
+
+                var topThree = manager.GetTopThreeSugaryProducts();
+
+                foreach (var product in topThree)
+                    Console.WriteLine(
+                        $"{product.Name}: {product.Sugars} g sugar");
+
+                Console.WriteLine("\nProducts exceeding 25g sugar:");
+
+                var highSugar = manager.GetProductsExceedingSugar(25);
+
+                foreach (var product in highSugar)
+                    Console.WriteLine(
+                        $"{product.Name}: {product.Sugars} g");
+            }
+
+            Pause();
+        }
+
+        // INPUT VALIDATION
+        static string ReadRequired(string message)
+        {
+            string value;
+
+            do
+            {
+                Console.Write(message);
+                value = (Console.ReadLine() ?? "").Trim();
+
+                if (string.IsNullOrWhiteSpace(value))
+                    Console.WriteLine("This field cannot be empty.");
+
+            } while (string.IsNullOrWhiteSpace(value));
+
+            return value;
+        }
+
+        static bool ReadYesNo(string message)
+        {
+            while (true)
+            {
+                Console.Write(message);
+                string answer = (Console.ReadLine() ?? "").Trim();
+
+                if (answer.Equals("y", StringComparison.OrdinalIgnoreCase))
+                    return true;
+
+                if (answer.Equals("n", StringComparison.OrdinalIgnoreCase))
+                    return false;
+
+                Console.WriteLine("Please enter y or n.");
+            }
+        }
+
+        static int ReadInt(string message, int minimum, int maximum = int.MaxValue)
+        {
+            int value;
+
+            while (true)
+            {
+                Console.Write(message);
+
+                if (int.TryParse(Console.ReadLine(), out value)
+                    && value >= minimum && value <= maximum)
+                    return value;
+
+                Console.WriteLine("Please enter a valid number.");
+            }
+        }
+
+        static double ReadDouble(string message)
+        {
+            double value;
+
+            while (true)
+            {
+                Console.Write(message);
+
+                if (double.TryParse(Console.ReadLine(), out value)
+                    && value >= 0 && !double.IsInfinity(value))
+                    return value;
+
+                Console.WriteLine("Please enter a valid non-negative number.");
+            }
+        }
+
+        static void Pause()
+        {
+            Console.WriteLine("\nPress Enter to continue...");
+            Console.ReadLine();
+        }
+    }
+}

@@ -1,0 +1,183 @@
+
+using System;
+using SmartFoodScanner.Core.Models;
+using SmartFoodScanner.Core.Services;
+using Xunit;
+
+namespace SmartFoodScanner.Tests
+{
+    public class CompatibilityServiceTests
+    {
+        private readonly CompatibilityService _service;
+
+        public CompatibilityServiceTests()
+        {
+            _service = new CompatibilityService();
+        }
+
+        private Product CreateProduct(string ingredientName)
+        {
+            Product product = new Product(
+                "Test Product", "Test Brand", "123456");
+
+            product.Ingredients.Add(
+                new Ingredient(
+                    1,
+                    ingredientName,
+                    false,
+                    false,
+                    "Unknown"));
+
+            return product;
+        }
+
+        [Fact]
+        public void FindAllergenWarnings_MatchingAllergy_ReturnsWarning()
+        {
+            Product product = CreateProduct("Milk");
+            UserProfile user = new UserProfile("Test User");
+
+            user.Allergies.Add("milk");
+
+            var warnings =
+                _service.FindAllergenWarnings(product, user);
+
+            Assert.Single(warnings);
+        }
+
+        [Fact]
+        public void AnalyzeProduct_WithAllergen_ReturnsIncompatible()
+        {
+            Product product = CreateProduct("Peanuts");
+            UserProfile user = new UserProfile("Test User");
+
+            user.Allergies.Add("peanuts");
+
+            Assert.Equal(
+                CompatibilityStatus.Incompatible,
+                _service.AnalyzeProduct(product, user));
+        }
+
+        [Fact]
+        public void AnalyzeProduct_VeganWithMilk_ReturnsIncompatible()
+        {
+            Product product = CreateProduct("Milk");
+            UserProfile user = new UserProfile("Test User");
+
+            user.IsVegan = true;
+
+            Assert.Equal(
+                CompatibilityStatus.Incompatible,
+                _service.AnalyzeProduct(product, user));
+        }
+
+        [Fact]
+        public void AnalyzeProduct_VegetarianWithMeat_ReturnsIncompatible()
+        {
+            Product product = CreateProduct("Beef");
+            UserProfile user = new UserProfile("Test User");
+
+            user.IsVegetarian = true;
+
+            Assert.Equal(
+                CompatibilityStatus.Incompatible,
+                _service.AnalyzeProduct(product, user));
+        }
+
+        [Fact]
+        public void AnalyzeProduct_NoIngredients_ReturnsNeedsVerification()
+        {
+            Product product = new Product(
+                "Unknown Product", "Test Brand", "123456");
+
+            UserProfile user = new UserProfile("Test User");
+
+            Assert.Equal(
+                CompatibilityStatus.NeedsVerification,
+                _service.AnalyzeProduct(product, user));
+        }
+
+        [Fact]
+        public void AnalyzeProduct_SuitableProduct_ReturnsCompatible()
+        {
+            Product product = CreateProduct("Rice");
+            UserProfile user = new UserProfile("Test User");
+
+            Assert.Equal(
+                CompatibilityStatus.Compatible,
+                _service.AnalyzeProduct(product, user));
+        }
+
+        [Fact]
+        public void AnalyzeProduct_GlutenFreeWithWheat_ReturnsIncompatible()
+        {
+            Product product = CreateProduct("Wheat flour");
+            UserProfile user = new UserProfile("Test User");
+
+            user.DietaryRestrictions.Add("GlutenFree");
+
+            Assert.Equal(
+                CompatibilityStatus.Incompatible,
+                _service.AnalyzeProduct(product, user));
+        }
+
+        [Fact]
+        public void AnalyzeProduct_LowSugarWithHighSugar_ReturnsIncompatible()
+        {
+            Product product = CreateProduct("Rice");
+            product.Sugar = 10;
+
+            UserProfile user = new UserProfile("Test User");
+            user.DietaryRestrictions.Add("LowSugar");
+
+            Assert.Equal(
+                CompatibilityStatus.Incompatible,
+                _service.AnalyzeProduct(product, user));
+        }
+
+        [Fact]
+        public void AnalyzeProduct_BalancedRestriction_ReturnsNeedsVerification()
+        {
+            Product product = CreateProduct("Rice");
+            UserProfile user = new UserProfile("Test User");
+
+            user.DietaryRestrictions.Add("Balanced");
+
+            Assert.Equal(
+                CompatibilityStatus.NeedsVerification,
+                _service.AnalyzeProduct(product, user));
+        }
+
+        [Fact]
+        public void FindAllergenWarnings_NoMatchingAllergy_ReturnsEmptyList()
+        {
+            Product product = CreateProduct("Rice");
+            UserProfile user = new UserProfile("Test User");
+
+            user.Allergies.Add("peanuts");
+
+            var warnings =
+                _service.FindAllergenWarnings(product, user);
+
+            Assert.Empty(warnings);
+        }
+
+        [Fact]
+        public void AnalyzeProduct_NullProduct_ThrowsArgumentNullException()
+        {
+            UserProfile user = new UserProfile("Test User");
+
+            Assert.Throws<ArgumentNullException>(
+                () => _service.AnalyzeProduct(null, user));
+        }
+
+        [Fact]
+        public void AnalyzeProduct_NullUser_ThrowsArgumentNullException()
+        {
+            Product product = CreateProduct("Rice");
+
+            Assert.Throws<ArgumentNullException>(
+                () => _service.AnalyzeProduct(product, null));
+        }
+    }
+}

@@ -1,0 +1,225 @@
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using SmartFoodScanner.Core.Models;
+
+namespace SmartFoodScanner.Core.Services
+{
+    public class ProductManager
+    {
+        private readonly List<Product> _products;
+        private readonly CompatibilityService _compatibilityService;
+        private readonly NutritionService _nutritionService;
+
+        public ProductManager()
+        {
+            _products = new List<Product>();
+            _compatibilityService = new CompatibilityService();
+            _nutritionService = new NutritionService();
+        }
+
+        // 1. Add a product and validate its barcode
+        public void AddProduct(Product product)
+        {
+            ArgumentNullException.ThrowIfNull(product);
+
+            if (string.IsNullOrWhiteSpace(product.Name) ||
+                string.IsNullOrWhiteSpace(product.Brand) ||
+                string.IsNullOrWhiteSpace(product.Barcode))
+            {
+                throw new ArgumentException(
+                    "Product name, brand and barcode are required.");
+            }
+
+            product.Barcode = product.Barcode.Trim();
+
+            if (FindByBarcode(product.Barcode) != null)
+            {
+                throw new ArgumentException(
+                    "A product with this barcode already exists.");
+            }
+
+            product.Id = _products.Count == 0
+                ? 1
+                : _products.Max(p => p.Id) + 1;
+
+            _products.Add(product);
+        }
+
+        // 2. Retrieve all products
+        public IReadOnlyList<Product> GetAllProducts()
+        {
+            return _products.AsReadOnly();
+        }
+
+        // 3. Search by barcode
+        public Product? FindByBarcode(string barcode)
+        {
+            if (string.IsNullOrWhiteSpace(barcode))
+                return null;
+
+            return _products.FirstOrDefault(p =>
+                p.Barcode.Equals(
+                    barcode.Trim(),
+                    StringComparison.OrdinalIgnoreCase));
+        }
+
+        // 4. Search by name
+        public List<Product> FindByName(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                return new List<Product>();
+
+            return _products
+                .Where(p => p.Name.Contains(
+                    name.Trim(),
+                    StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+
+        // 5. Search by brand
+        public List<Product> FindByBrand(string brand)
+        {
+            if (string.IsNullOrWhiteSpace(brand))
+                return new List<Product>();
+
+            return _products
+                .Where(p => p.Brand.Contains(
+                    brand.Trim(),
+                    StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+
+        // 6. Find products exceeding a sugar limit
+        public List<Product> GetProductsExceedingSugar(double maxSugar)
+        {
+            if (!double.IsFinite(maxSugar) || maxSugar < 0)
+                throw new ArgumentException(
+                    "Sugar limit must be a finite non-negative value.");
+
+            return _products
+                .Where(p => p.Sugars > maxSugar)
+                .ToList();
+        }
+
+        // 7. Three products with the highest sugar
+        public List<Product> GetTopThreeSugaryProducts()
+        {
+            return _products
+                .OrderByDescending(p => p.Sugars)
+                .Take(3)
+                .ToList();
+        }
+
+        // 8. Product with the lowest salt
+        public Product? GetProductWithLowestSalt()
+        {
+            return _products
+                .OrderBy(p => p.Salt)
+                .FirstOrDefault();
+        }
+
+        // 9. Average calories
+        public double GetAverageCalories()
+        {
+            return _products.Count == 0
+                ? 0
+                : _products.Average(p => p.EnergyKcal);
+        }
+
+        // 10. Total number of products
+        public int GetTotalProductCount()
+        {
+            return _products.Count;
+        }
+
+        // 11. Analyze product compatibility
+        public CompatibilityStatus CheckCompatibility(
+            Product product, UserProfile user)
+        {
+            return _compatibilityService.AnalyzeProduct(product, user);
+        }
+
+        // 12. Get nutritional grade
+        public string GetNutritionGrade(Product product)
+        {
+            return _nutritionService.GetNutritionGrade(product);
+        }
+
+        // 13. Get nutritional assessment
+        public string GetNutritionalAssessment(Product product)
+        {
+            return _nutritionService.GetNutritionalAssessment(product);
+        }
+
+        // 14. Generate complete product analysis report
+        public List<string> GenerateProductReport(
+            Product product, UserProfile user)
+        {
+            ArgumentNullException.ThrowIfNull(product);
+            ArgumentNullException.ThrowIfNull(user);
+
+            List<string> report = new List<string>();
+
+            report.Add("========== PRODUCT ANALYSIS ==========");
+            report.Add($"Product: {product.Name}");
+            report.Add($"Brand: {product.Brand}");
+            report.Add($"Barcode: {product.Barcode}");
+
+            report.Add("");
+            report.Add("----- DIETARY COMPATIBILITY -----");
+
+            CompatibilityStatus status =
+                _compatibilityService.AnalyzeProduct(product, user);
+
+            report.Add($"Compatibility: {status}");
+
+            List<string> allergenWarnings =
+                _compatibilityService.FindAllergenWarnings(product, user);
+
+            if (allergenWarnings.Count > 0)
+            {
+                report.Add("Allergen warnings:");
+
+                foreach (string warning in allergenWarnings)
+                    report.Add($"- {warning}");
+            }
+
+            List<string> dietaryWarnings =
+                _compatibilityService.FindDietaryWarnings(product, user);
+
+            foreach (string warning in dietaryWarnings)
+                report.Add($"- {warning}");
+
+            report.Add("");
+            report.Add("----- NUTRITIONAL ANALYSIS -----");
+
+            report.Add(
+                $"Nutrition Grade: {_nutritionService.GetNutritionGrade(product)}");
+
+            report.Add(
+                $"Assessment: {_nutritionService.GetNutritionalAssessment(product)}");
+
+            report.Add($"Calories: {product.EnergyKcal} kcal / 100g");
+            report.Add($"Protein: {product.Proteins} g / 100g");
+            report.Add($"Carbohydrates: {product.Carbs} g / 100g");
+            report.Add($"Sugar: {product.Sugars} g / 100g");
+            report.Add($"Fat: {product.Fats} g / 100g");
+            report.Add($"Salt: {product.Salt} g / 100g");
+
+            report.Add("");
+            report.Add("----- RECOMMENDATIONS -----");
+
+            foreach (string recommendation in
+                _nutritionService.GenerateRecommendations(product))
+            {
+                report.Add($"- {recommendation}");
+            }
+
+            report.Add("======================================");
+
+            return report;
+        }
+    }
+}
