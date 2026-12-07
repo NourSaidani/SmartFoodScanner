@@ -148,10 +148,12 @@ function App() {
         TraceAllergens: productForm.traceAllergens.split(",").map(x => x.trim()).filter(Boolean),
         Certifications: productForm.certifications.split(/\r?\n/)
           .map(line => line.split("|").map(part => part.trim()))
-          .filter(parts => parts.length === 4 && parts.slice(0, 3).every(Boolean))
-          .map(([Name, Description, IssuingOrganization, verified]) => ({
-            Name, Description, IssuingOrganization,
-            IsVerified: verified.toLowerCase() === "yes"
+          .filter(parts => parts.length >= 3 && parts[0] && parts[1] && parts[2])
+          .map(([Type, Issuer, Status, EvidenceUrl = "", CheckedAt = ""]) => ({
+            Type, Issuer,
+            Status: Status || "NeedsVerification",
+            EvidenceUrl,
+            CheckedAt: CheckedAt || null,
           })),
       };
       await createProduct(payload);
@@ -325,7 +327,8 @@ function App() {
                   </div>
                   <label>Ingredients (comma separated)<textarea value={productForm.ingredients} onChange={e => setProductForm({...productForm,ingredients:e.target.value})} placeholder="Water, sugar, wheat..." rows="3" /></label>
                   <label>Possible traces (comma separated)<input value={productForm.traceAllergens} onChange={e => setProductForm({...productForm,traceAllergens:e.target.value})} placeholder="Peanuts, milk, sesame..." /></label>
-                  <label>Certifications (one per line: name | description | issuing organization | verified yes/no)<textarea value={productForm.certifications} onChange={e => setProductForm({...productForm,certifications:e.target.value})} placeholder="Organic | Certified organic product | Certification body | no" rows="3" /></label>
+                  <label>Certifications (one per line: type | issuer | status | evidence URL | checked date)<textarea value={productForm.certifications} onChange={e => setProductForm({...productForm,certifications:e.target.value})} placeholder="Organic | Certification body | NeedsVerification | https://... | 2026-12-07" rows="3" /></label>
+                  <p className="panel-description">Status: Verified, Declared, NeedsVerification, or IngredientFlagged. A Verified record requires a checked date. Ingredient analysis is not official proof of Halal certification.</p>
                   <button className="primary-action" disabled={saving}>{saving ? "Saving..." : "Add product"}</button>
                 </form>
               </section>
@@ -405,6 +408,10 @@ function App() {
                 <div className="result-heading"><div><span className="result-label">ANALYSIS REPORT</span><h2>{analysis.product || analysis.Product}</h2></div><span className="grade-pill">Grade {analysis.nutritionGrade || analysis.NutritionGrade || "N/A"}</span></div>
                 <p><strong>Nutrition:</strong> {analysis.nutritionalAssessment || analysis.NutritionalAssessment}</p>
                 <p><strong>Compatibility:</strong> {analysis.compatibility || analysis.Compatibility}</p>
+                {(analysis.detectedAllergens || analysis.DetectedAllergens || []).length > 0 && <div className="analysis-detail-block alert"><h3>Priority allergen alerts</h3><ul>{(analysis.detectedAllergens || analysis.DetectedAllergens).map((item,i)=><li key={i}>{item}</li>)}</ul></div>}
+                {(analysis.criteriaNotSatisfied || analysis.CriteriaNotSatisfied || []).length > 0 && <div className="analysis-detail-block"><h3>Dietary criteria not satisfied</h3><ul>{(analysis.criteriaNotSatisfied || analysis.CriteriaNotSatisfied).map((item,i)=><li key={i}>{item}</li>)}</ul></div>}
+                {(analysis.missingInformation || analysis.MissingInformation || []).length > 0 && <div className="analysis-detail-block warning"><h3>Information requiring verification</h3><ul>{(analysis.missingInformation || analysis.MissingInformation).map((item,i)=><li key={i}>{item}</li>)}</ul></div>}
+                <h3>Explainable analysis</h3><ul>{(analysis.reasons || analysis.Reasons || []).map((line,i)=><li key={i}>{line}</li>)}</ul>
                 <h3>Detailed report</h3><ul>{(analysis.report || analysis.Report || []).map((line,i)=><li key={i}>{line}</li>)}</ul>
               </div>}
             </section>
