@@ -112,7 +112,7 @@ namespace SmartFoodScanner.Core.Services
                     "Sugar limit must be a finite non-negative value.");
 
             return _products
-                .Where(p => p.Sugars > maxSugar)
+                .Where(p => p.HasSugars && p.Sugars > maxSugar)
                 .ToList();
         }
 
@@ -120,6 +120,7 @@ namespace SmartFoodScanner.Core.Services
         public List<Product> GetTopThreeSugaryProducts()
         {
             return _products
+                .Where(p => p.HasSugars)
                 .OrderByDescending(p => p.Sugars)
                 .Take(3)
                 .ToList();
@@ -129,16 +130,21 @@ namespace SmartFoodScanner.Core.Services
         public Product? GetProductWithLowestSalt()
         {
             return _products
+                .Where(p => p.HasSalt)
                 .OrderBy(p => p.Salt)
                 .FirstOrDefault();
         }
 
         // 9. Average calories
-        public double GetAverageCalories()
+        public double? GetAverageCalories()
         {
-            return _products.Count == 0
-                ? 0
-                : _products.Average(p => p.EnergyKcal);
+            List<Product> productsWithEnergy = _products
+                .Where(p => p.HasEnergyKcal)
+                .ToList();
+
+            return productsWithEnergy.Count == 0
+                ? null
+                : productsWithEnergy.Average(p => p.EnergyKcal);
         }
 
         // 10. Total number of products
@@ -251,12 +257,12 @@ namespace SmartFoodScanner.Core.Services
             report.Add(
                 $"Assessment: {_nutritionService.GetNutritionalAssessment(product)}");
 
-            report.Add($"Calories: {product.EnergyKcal} kcal / 100g");
-            report.Add($"Protein: {product.Proteins} g / 100g");
-            report.Add($"Carbohydrates: {product.Carbs} g / 100g");
-            report.Add($"Sugar: {product.Sugars} g / 100g");
-            report.Add($"Fat: {product.Fats} g / 100g");
-            report.Add($"Salt: {product.Salt} g / 100g");
+            report.Add($"Calories: {(product.HasEnergyKcal ? $"{product.EnergyKcal} kcal" : "N/A")} / 100g");
+            report.Add($"Protein: {(product.HasProteins ? $"{product.Proteins} g" : "N/A")} / 100g");
+            report.Add($"Carbohydrates: {(product.HasCarbs ? $"{product.Carbs} g" : "N/A")} / 100g");
+            report.Add($"Sugar: {(product.HasSugars ? $"{product.Sugars} g" : "N/A")} / 100g");
+            report.Add($"Fat: {(product.HasFats ? $"{product.Fats} g" : "N/A")} / 100g");
+            report.Add($"Salt: {(product.HasSalt ? $"{product.Salt} g" : "N/A")} / 100g");
 
             report.Add("");
             report.Add("----- RECOMMENDATIONS -----");
