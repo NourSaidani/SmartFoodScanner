@@ -22,7 +22,8 @@ public class JsonDataStoreTests
                 Sugars = 12,
                 Fats = 10,
                 Salt = 0.5,
-                IsDataComplete = true
+                IsDataComplete = true,
+                IsNutritionDataComplete = true
             };
             product.Ingredients.Add(
                 new Ingredient(1, "Oats", false, false, "Plant"));
