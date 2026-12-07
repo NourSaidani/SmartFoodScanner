@@ -192,6 +192,11 @@ namespace SmartFoodScanner.Core.Services
             return _compatibilityService.FindDietaryWarnings(product, user);
         }
 
+        public AnalysisResult AnalyzeProductDetailed(Product product, UserProfile user)
+        {
+            return _compatibilityService.AnalyzeProductDetailed(product, user);
+        }
+
         // 12. Get nutritional grade
         public string GetNutritionGrade(Product product)
         {
@@ -221,10 +226,33 @@ namespace SmartFoodScanner.Core.Services
             report.Add("");
             report.Add("----- DIETARY COMPATIBILITY -----");
 
-            CompatibilityStatus status =
-                _compatibilityService.AnalyzeProduct(product, user);
+            AnalysisResult analysis =
+                _compatibilityService.AnalyzeProductDetailed(product, user);
 
-            report.Add($"Compatibility: {status}");
+            report.Add($"Compatibility: {analysis.Status}");
+            foreach (string reason in analysis.Reasons)
+                report.Add($"- {reason}");
+
+            if (analysis.DetectedAllergens.Count > 0)
+            {
+                report.Add("Detected allergens:");
+                foreach (string allergen in analysis.DetectedAllergens)
+                    report.Add($"- {allergen}");
+            }
+
+            if (analysis.CriteriaNotSatisfied.Count > 0)
+            {
+                report.Add("Criteria not satisfied:");
+                foreach (string criterion in analysis.CriteriaNotSatisfied)
+                    report.Add($"- {criterion}");
+            }
+
+            if (analysis.MissingInformation.Count > 0)
+            {
+                report.Add("Missing information:");
+                foreach (string missing in analysis.MissingInformation)
+                    report.Add($"- {missing}");
+            }
 
             report.Add("");
             report.Add("----- DATA COMPLETENESS -----");
@@ -257,9 +285,13 @@ namespace SmartFoodScanner.Core.Services
                 report.Add("Certification records:");
                 foreach (Certification certification in product.Certifications)
                 {
-                    string verification = certification.IsVerified
-                        ? "Verified"
-                        : "Declared; not verified";
+                    string verification = certification.Status switch
+                    {
+                        "Verified" => $"Verified on {certification.CheckedAt:yyyy-MM-dd}",
+                        "IngredientFlagged" => "Ingredient flagged; not an official certification",
+                        "NeedsVerification" => "Information needs verification",
+                        _ => "Declared; not verified"
+                    };
                     report.Add($"- {certification.Name} ({certification.IssuingOrganization}) — {verification}");
                 }
             }
