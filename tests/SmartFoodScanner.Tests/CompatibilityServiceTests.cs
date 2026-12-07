@@ -74,6 +74,28 @@ namespace SmartFoodScanner.Tests
         }
 
         [Fact]
+        public void AnalyzeProduct_VeganWithFrenchMilkIngredient_ReturnsIncompatible()
+        {
+            Product product = CreateProduct("protéines de lait");
+            product.Ingredients[0].IsAnimalOrigin = true;
+            UserProfile user = new UserProfile("Test User") { IsVegan = true };
+
+            Assert.Equal(
+                CompatibilityStatus.Incompatible,
+                _service.AnalyzeProduct(product, user));
+        }
+
+        [Fact]
+        public void FindAllergenWarnings_EnglishAllergyMatchesFrenchIngredient()
+        {
+            Product product = CreateProduct("Arachides");
+            UserProfile user = new UserProfile("Test User");
+            user.Allergies.Add("peanuts");
+
+            Assert.Single(_service.FindAllergenWarnings(product, user));
+        }
+
+        [Fact]
         public void AnalyzeProduct_VegetarianWithMeat_ReturnsIncompatible()
         {
             Product product = CreateProduct("Beef");
