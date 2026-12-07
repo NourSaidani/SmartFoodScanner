@@ -33,6 +33,8 @@ public class JsonDataStoreTests
             };
             product.Ingredients.Add(
                 new Ingredient(1, "Oats", false, false, "Plant"));
+            product.Certifications.Add(
+                new Certification("Organic", "Organic label", "Certification Body", true));
 
             JsonDataStore.SaveList(filePath, new[] { product });
             var restored = JsonDataStore.LoadList<Product>(filePath);
@@ -42,6 +44,7 @@ public class JsonDataStoreTests
             Assert.Equal(product.Barcode, saved.Barcode);
             Assert.Equal(250, saved.EnergyKcal);
             Assert.Equal("Oats", Assert.Single(saved.Ingredients).Name);
+            Assert.True(Assert.Single(saved.Certifications).IsVerified);
         }
         finally
         {
