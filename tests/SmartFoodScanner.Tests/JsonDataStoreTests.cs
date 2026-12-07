@@ -51,6 +51,44 @@ public class JsonDataStoreTests
     }
 
     [Fact]
+    public void SaveList_ThenLoadList_PreservesDietaryProfile()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"SmartFoodScanner-{Guid.NewGuid():N}");
+        var filePath = Path.Combine(directory, "profiles.json");
+
+        try
+        {
+            var profile = new UserProfile("Vegan Demo")
+            {
+                UserId = 4,
+                Age = 21,
+                DietType = "Vegan",
+                IsVegan = true,
+                IsVegetarian = true,
+                MaxSugar = 10,
+                MaxSalt = 2
+            };
+            profile.Allergies.Add("peanuts");
+            profile.DietaryRestrictions.Add("Vegan");
+
+            JsonDataStore.SaveList(filePath, new[] { profile });
+            var restored = JsonDataStore.LoadList<UserProfile>(filePath);
+
+            var saved = Assert.Single(restored);
+            Assert.Equal(4, saved.UserId);
+            Assert.Equal("Vegan Demo", saved.FullName);
+            Assert.True(saved.IsVegan);
+            Assert.Contains("peanuts", saved.Allergies);
+            Assert.Contains("Vegan", saved.DietaryRestrictions);
+        }
+        finally
+        {
+            if (Directory.Exists(directory))
+                Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public void LoadList_WhenFileDoesNotExist_ReturnsEmptyList()
     {
         var filePath = Path.Combine(
