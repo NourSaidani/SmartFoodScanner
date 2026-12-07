@@ -462,13 +462,14 @@ function ComparisonResult({comparison}) {
   const first = comparison.firstProduct || comparison.FirstProduct;
   const second = comparison.secondProduct || comparison.SecondProduct;
   const available = comparison.availableFields || comparison.AvailableFields || {};
+  const differences = comparison.differences || comparison.Differences || {};
   const rows = [
-    ["Calories (kcal)", "energyKcal", "EnergyKcal", "energyKcal"],
-    ["Protein (g)", "proteins", "Proteins", "proteins"],
-    ["Carbohydrates (g)", "carbs", "Carbs", "carbs"],
-    ["Sugar (g)", "sugars", "Sugars", "sugars"],
-    ["Fat (g)", "fats", "Fats", "fats"],
-    ["Salt (g)", "salt", "Salt", "salt"],
+    ["Calories (kcal)", "energyKcal", "EnergyKcal", "energyKcal", "energyKcal"],
+    ["Protein (g)", "proteins", "Proteins", "proteins", "proteins"],
+    ["Carbohydrates (g)", "carbs", "Carbs", "carbs", "carbs"],
+    ["Sugar (g)", "sugars", "Sugars", "sugars", "sugars"],
+    ["Fat (g)", "fats", "Fats", "fats", "fats"],
+    ["Salt (g)", "salt", "Salt", "salt", "salt"],
   ];
   return <div className="comparison-result">
     <p>{comparison.comparisonNote || comparison.ComparisonNote}</p>
@@ -482,10 +483,12 @@ function ComparisonResult({comparison}) {
       </div>)}
     </div>
     <div className="comparison-table">
-      {rows.map(([label,lower,upper,flag])=><div className="comparison-row" key={label}>
+      <div className="comparison-row comparison-header"><span>Metric</span><strong>Product A</strong><strong>Product B</strong><strong>Difference</strong></div>
+      {rows.map(([label,lower,upper,flag,differenceKey])=><div className="comparison-row" key={label}>
         <span>{label}</span>
         <strong>{available[flag] ? (first[lower] ?? first[upper]) : "N/A"}</strong>
         <strong>{available[flag] ? (second[lower] ?? second[upper]) : "N/A"}</strong>
+        <strong>{available[flag] ? differences[differenceKey] : "N/A"}</strong>
       </div>)}
     </div>
     <div className="first-only-ingredients"><strong>Ingredients found only in Product A</strong>
