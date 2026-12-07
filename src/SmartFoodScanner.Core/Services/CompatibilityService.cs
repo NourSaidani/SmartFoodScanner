@@ -41,7 +41,7 @@ namespace SmartFoodScanner.Core.Services
             if (string.IsNullOrWhiteSpace(text) || string.IsNullOrWhiteSpace(term))
                 return false;
 
-            string pattern = $@"(?<![\\p{{L}}\\p{{N}}]){Regex.Escape(term.Trim())}(?![\\p{{L}}\\p{{N}}])";
+            string pattern = $@"(?<![\p{{L}}\\p{{N}}]){Regex.Escape(term.Trim())}(?![\\p{{L}}\\p{{N}}])";
             return Regex.IsMatch(text, pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         }
 
