@@ -4,6 +4,7 @@ using SmartFoodScanner.Core.Exceptions;
 using SmartFoodScanner.Core.Models;
 using SmartFoodScanner.Core.Services;
 using Xunit;
+using System.Linq;
 
 namespace SmartFoodScanner.Tests
 {
@@ -54,6 +55,30 @@ namespace SmartFoodScanner.Tests
             Assert.Empty(_manager.GetProductsExceedingSugar(5));
             Assert.Null(_manager.GetProductWithLowestSalt());
             Assert.Null(_manager.GetAverageCalories());
+        }
+
+        [Fact]
+        public void FindByNameAndBrand_AreCaseInsensitive()
+        {
+            _manager.AddProduct(new Product("Dark Chocolate", "Sweet Foods", "100001"));
+            _manager.AddProduct(new Product("Vegetable Soup", "Fresh Foods", "100002"));
+
+            Assert.Single(_manager.FindByName("dArK"));
+            Assert.Single(_manager.FindByBrand("SWEET"));
+        }
+
+        [Fact]
+        public void LinqStatistics_ReturnCorrectResultsForFiveRequiredProducts()
+        {
+            foreach (Product product in SmartFoodScanner.Core.Data.SampleData.CreateProducts())
+                _manager.AddProduct(product);
+
+            Assert.Equal(5, _manager.GetTotalProductCount());
+            Assert.Equal(310, _manager.GetAverageCalories());
+            Assert.Equal("Fruit Juice", _manager.GetProductWithLowestSalt()?.Name);
+            Assert.Equal(
+                new[] { "Chocolate Dark", "Protein Bar", "Fruit Juice" },
+                _manager.GetTopThreeSugaryProducts().Select(p => p.Name).ToArray());
         }
 
         [Fact]
