@@ -291,6 +291,69 @@ app.MapPost("/api/analyze", (AnalyzeRequest request) =>
 });
 
 // =====================================================
+// PRODUCT COMPARISON ENDPOINT
+// =====================================================
+
+app.MapPost("/api/compare", (CompareRequest request) =>
+{
+    var first = manager.FindByBarcode(request.FirstBarcode);
+    var second = manager.FindByBarcode(request.SecondBarcode);
+
+    if (first == null || second == null)
+        return Results.NotFound(new { error = "Both products must exist before they can be compared." });
+
+    if (string.Equals(first.Barcode, second.Barcode, StringComparison.OrdinalIgnoreCase))
+        return Results.BadRequest(new { error = "Choose two different products to compare." });
+
+    UserProfile? profile = null;
+    if (request.UserId.HasValue)
+    {
+        profile = profiles.FirstOrDefault(p => p.UserId == request.UserId.Value);
+        if (profile == null)
+            return Results.NotFound(new { error = "Dietary profile not found." });
+    }
+
+    var nutritionAvailable =
+        first.IsNutritionDataComplete && second.IsNutritionDataComplete;
+
+    return Results.Ok(new
+    {
+        FirstProduct = new
+        {
+            first.Name,
+            first.Brand,
+            first.Barcode,
+            first.EnergyKcal,
+            first.Proteins,
+            first.Carbs,
+            first.Sugars,
+            first.Fats,
+            first.Salt,
+            NutritionGrade = manager.GetNutritionGrade(first),
+            Compatibility = profile == null ? null : manager.CheckCompatibility(first, profile).ToString()
+        },
+        SecondProduct = new
+        {
+            second.Name,
+            second.Brand,
+            second.Barcode,
+            second.EnergyKcal,
+            second.Proteins,
+            second.Carbs,
+            second.Sugars,
+            second.Fats,
+            second.Salt,
+            NutritionGrade = manager.GetNutritionGrade(second),
+            Compatibility = profile == null ? null : manager.CheckCompatibility(second, profile).ToString()
+        },
+        NutritionComparisonAvailable = nutritionAvailable,
+        ComparisonNote = nutritionAvailable
+            ? "Nutritional values are compared per 100g."
+            : "Comparison is limited because one or both products are missing verified nutritional values."
+    });
+});
+
+// =====================================================
 // RUN APPLICATION
 // =====================================================
 
@@ -343,4 +406,10 @@ public record CreateProfileRequest(
 public record AnalyzeRequest(
     string Barcode,
     int UserId
+);
+
+public record CompareRequest(
+    string FirstBarcode,
+    string SecondBarcode,
+    int? UserId
 );
