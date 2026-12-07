@@ -129,7 +129,8 @@ namespace SmartFoodScanner.Core.Services
                 return CompatibilityStatus.Incompatible;
 
             if (product.Ingredients == null ||
-                product.Ingredients.Count == 0)
+                product.Ingredients.Count == 0 ||
+                !product.IsDataComplete)
                 return CompatibilityStatus.NeedsVerification;
 
             List<string> warnings =
