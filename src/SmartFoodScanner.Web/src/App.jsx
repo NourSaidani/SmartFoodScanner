@@ -528,7 +528,7 @@ function Scanner({barcode,setBarcode,onSubmit,searching,selectedProduct}) {
       </div>
       <div className="scanner-info-columns">
         <div><strong>Ingredients</strong><p>{(selectedProduct.ingredients || selectedProduct.Ingredients || []).map(item=>item.name || item.Name).join(", ") || "Not provided"}</p></div>
-        <div><strong>Certifications</strong><p>{(selectedProduct.certifications || selectedProduct.Certifications || []).map(item=>item.name || item.Name).join(", ") || "No certification information"}</p></div>
+        <div><strong>Certifications</strong><p>{(selectedProduct.certifications || selectedProduct.Certifications || []).map(item => `${item.name || item.Name} — ${item.isVerified || item.IsVerified ? "Verified" : "Not verified"}`).join(", ") || "No certification information"}</p></div>
       </div>
     </div>}
   </section>;
