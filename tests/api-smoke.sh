@@ -5,6 +5,16 @@ BASE_URL="http://127.0.0.1:5165"
 API_LOG="${TMPDIR:-/tmp}/smartfoodscanner-api-smoke.log"
 
 cd src/SmartFoodScanner.API
+
+# Simulate a previous local data file whose two demo profiles have no allergy entries.
+mkdir -p App_Data
+cat > App_Data/profiles.json <<'JSON'
+[
+  {"UserId":1,"FullName":"Vegetarian Demo","Name":"Vegetarian Demo","DietType":"Vegetarian","IsVegetarian":true,"IsVegan":false,"Allergies":[],"DietaryRestrictions":["Vegetarian"],"MaxSugar":25,"MaxSalt":5},
+  {"UserId":2,"FullName":"Vegan Demo","Name":"Vegan Demo","DietType":"Vegan","IsVegetarian":true,"IsVegan":true,"Allergies":[],"DietaryRestrictions":["Vegan"],"MaxSugar":25,"MaxSalt":5}
+]
+JSON
+
 ASPNETCORE_URLS="$BASE_URL" dotnet bin/Release/net10.0/SmartFoodScanner.API.dll \
   >"$API_LOG" 2>&1 &
 API_PID=$!
