@@ -177,7 +177,7 @@ namespace SmartFoodScanner.Core.Services
         }
 
         // Return an explainable result with a strict allergen-first priority.
-        public AnalysisResult AnalyzeProductDetailed(
+        public AnalysisResult AnalyzeProduct(
             Product product, UserProfile user)
         {
             ArgumentNullException.ThrowIfNull(product);
@@ -241,17 +241,23 @@ namespace SmartFoodScanner.Core.Services
             return result;
         }
 
-        // Backward-compatible status-only method used by existing callers.
-        public CompatibilityStatus AnalyzeProduct(
+        // Explicitly named alias for callers that prefer a detailed method name.
+        public AnalysisResult AnalyzeProductDetailed(
             Product product, UserProfile user)
         {
-            return AnalyzeProductDetailed(product, user).Status;
+            return AnalyzeProduct(product, user);
+        }
+
+        public CompatibilityStatus GetCompatibilityStatus(
+            Product product, UserProfile user)
+        {
+            return AnalyzeProduct(product, user).Status;
         }
 
         // Boolean compatibility check
         public bool IsCompatible(Product product, UserProfile user)
         {
-            return AnalyzeProduct(product, user) ==
+            return AnalyzeProduct(product, user).Status ==
                 CompatibilityStatus.Compatible;
         }
     }
