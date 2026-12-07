@@ -4,8 +4,8 @@ set -euo pipefail
 BASE_URL="http://127.0.0.1:5165"
 API_LOG="${TMPDIR:-/tmp}/smartfoodscanner-api-smoke.log"
 
-dotnet run --project src/SmartFoodScanner.API/SmartFoodScanner.API.csproj \
-  --no-build --no-launch-profile -- --urls "$BASE_URL" >"$API_LOG" 2>&1 &
+ASPNETCORE_URLS="$BASE_URL" dotnet src/SmartFoodScanner.API/bin/Release/net10.0/SmartFoodScanner.API.dll \
+  >"$API_LOG" 2>&1 &
 API_PID=$!
 cleanup() {
   kill "$API_PID" 2>/dev/null || true
