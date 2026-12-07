@@ -41,7 +41,7 @@ namespace SmartFoodScanner.ConsoleApp
                 Console.WriteLine("6. Afficher les produits incompatibles");
                 Console.WriteLine("7. Afficher les statistiques nutritionnelles");
                 Console.WriteLine("8. Comparer deux produits");
-                Console.WriteLine("0. Quitter");
+                Console.WriteLine("9. Quitter");
                 Console.WriteLine("================================");
                 Console.Write("Choose an option: ");
 
@@ -57,6 +57,7 @@ namespace SmartFoodScanner.ConsoleApp
                         case "6": DisplayIncompatibleProducts(); break;
                         case "7": StatisticsMenu(); break;
                         case "8": CompareProducts(); break;
+                        case "9":
                         case "0":
                             running = false;
                             Console.WriteLine("Thank you for using SmartFoodScanner!");
@@ -162,6 +163,8 @@ namespace SmartFoodScanner.ConsoleApp
                     sugars.HasValue && fats.HasValue && salt.HasValue;
 
                 int count = ReadInt("Number of ingredients: ", 0);
+                if (count == 0)
+                    Console.WriteLine("Warning: ingredient list is empty. The product will require verification.");
 
                 for (int i = 0; i < count; i++)
                 {
