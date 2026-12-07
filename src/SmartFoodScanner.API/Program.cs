@@ -154,6 +154,11 @@ app.MapPost("/api/products", (CreateProductRequest request) =>
             }
         }
 
+        if (request.TraceAllergens != null)
+            product.TraceAllergens.AddRange(request.TraceAllergens
+                .Where(trace => !string.IsNullOrWhiteSpace(trace))
+                .Select(trace => trace.Trim()));
+
         if (request.Certifications != null)
         {
             foreach (var item in request.Certifications)
@@ -455,7 +460,8 @@ public record CreateProductRequest(
     double? Fats,
     double? Salt,
     List<CreateIngredientRequest>? Ingredients,
-    List<CreateCertificationRequest>? Certifications
+    List<CreateCertificationRequest>? Certifications,
+    List<string>? TraceAllergens
 );
 
 public record CreateIngredientRequest(
