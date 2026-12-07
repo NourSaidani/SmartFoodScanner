@@ -6,7 +6,7 @@ SmartFoodScanner is a C# and React application for exploring food-product inform
 
 ## Project architecture
 
-- **SmartFoodScanner.Core** — domain models and business rules for products, ingredients, certifications, nutrition, and dietary compatibility.
+- **SmartFoodScanner.Core** — domain models and business rules for products, ingredients, evidence-based certifications, nutrition, and explainable dietary compatibility.
 - **SmartFoodScanner.Console** — interactive console application.
 - **SmartFoodScanner.API** — ASP.NET Core minimal API used by the website.
 - **SmartFoodScanner.Web** — React 19 + Vite frontend.
@@ -73,7 +73,7 @@ dotnet run --project .\src\SmartFoodScanner.Console\SmartFoodScanner.Console.csp
 | GET | `/api/profiles` | List dietary profiles |
 | GET | `/api/profiles/{userId}` | Get one profile |
 | POST | `/api/profiles` | Create a dietary profile |
-| POST | `/api/analyze` | Analyze a product for a profile |
+| POST | `/api/analyze` | Analyze a product for a profile, returning status, reasons, detected allergens, failed criteria, and missing information |
 | POST | `/api/compare` | Compare two products |
 | GET | `/api/profiles/{userId}/compatibility` | Get all product compatibility results for a profile |
 
@@ -89,13 +89,28 @@ On the first API start, the application initializes the five required products a
 | Vegan Biscuit | 100004 | 390 kcal | 6 g | 18 g | 0.6 g |
 | Fruit Juice | 100005 | 110 kcal | 1 g | 25 g | 0.1 g |
 
-The assignment data supplied for these examples does not include carbohydrates or fat values. Those fields are deliberately marked unavailable; the application does not invent values or substitute zero. The sample ingredient lists are retained from the assignment. The sample profiles cover Vegetarian, Vegan, GlutenFree, LowSugar, and Balanced.
+The assignment data supplied for these examples does not include carbohydrates or fat values. Those fields are deliberately marked unavailable; the application does not invent values or substitute zero. The sample ingredient lists are retained from the assignment. The sample profiles cover Vegetarian, Vegan, GlutenFree, LowSugar, and Balanced. The Vegetarian demo profile declares a peanut allergy; the Vegan demo profile declares a milk allergy.
 
 ## Data storage
 
 The API writes product and profile data to JSON files in `src/SmartFoodScanner.API/App_Data/`. This folder is generated at runtime and excluded from Git so local profile data is not accidentally published. Back up this folder if you need to preserve locally entered data.
 
 This lightweight file-based store is intended for a local academic project/demo. It is not a substitute for a transactional database in a multi-user production deployment.
+
+## Assignment coverage
+
+The core `CompatibilityService.AnalyzeProduct(product, user)` returns a structured `AnalysisResult` containing:
+- `Status`: Compatible, Incompatible, or NeedsVerification.
+- `Reasons`: readable explanations for the result.
+- `DetectedAllergens`: matching declared allergens and possible traces.
+- `CriteriaNotSatisfied`: dietary rules that the product fails.
+- `MissingInformation`: unavailable ingredients, nutrition fields, or ingredient-origin details.
+
+Allergy matches have priority and always produce Incompatible, including trace warnings. Missing nutrition values are represented by per-field availability flags and are excluded from comparisons and statistics rather than being treated as zero.
+
+Certification records contain CertificationId, ProductId, Type, Issuer, Status, EvidenceUrl, and CheckedAt. Supported statuses are Verified, Declared, NeedsVerification, and IngredientFlagged. A record can only be Verified when supporting evidence and a checked date are supplied. Ingredient analysis is not official proof of Halal certification.
+
+The console menu has nine options: add product, list products, search barcode, search name, analyze a profile, list incompatible products, nutrition statistics, compare products, and quit.
 
 ## Quality checks
 
