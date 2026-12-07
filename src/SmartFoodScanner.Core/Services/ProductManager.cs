@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using SmartFoodScanner.Core.Exceptions;
 using SmartFoodScanner.Core.Models;
 
 namespace SmartFoodScanner.Core.Services
@@ -34,6 +35,20 @@ namespace SmartFoodScanner.Core.Services
 
             product.Barcode = product.Barcode.Trim();
 
+            ValidateNutritionValue(product.HasEnergyKcal, product.EnergyKcal, "EnergyKcal");
+            ValidateNutritionValue(product.HasProteins, product.Proteins, "Proteins");
+            ValidateNutritionValue(product.HasCarbs, product.Carbs, "Carbs");
+            ValidateNutritionValue(product.HasSugars, product.Sugars, "Sugars");
+            ValidateNutritionValue(product.HasFats, product.Fats, "Fats");
+            ValidateNutritionValue(product.HasSalt, product.Salt, "Salt");
+
+            product.IsNutritionDataComplete =
+                product.HasEnergyKcal && product.HasProteins &&
+                product.HasCarbs && product.HasSugars &&
+                product.HasFats && product.HasSalt;
+            product.IsDataComplete = product.IsNutritionDataComplete &&
+                product.Ingredients != null && product.Ingredients.Count > 0;
+
             if (FindByBarcode(product.Barcode) != null)
             {
                 throw new ArgumentException(
@@ -44,7 +59,26 @@ namespace SmartFoodScanner.Core.Services
                 ? 1
                 : _products.Max(p => p.Id) + 1;
 
+            if (product.Certifications != null)
+            {
+                for (int index = 0; index < product.Certifications.Count; index++)
+                {
+                    Certification certification = product.Certifications[index];
+                    certification.ProductId = product.Id;
+                    if (certification.CertificationId <= 0)
+                        certification.CertificationId = index + 1;
+                }
+            }
+
             _products.Add(product);
+        }
+
+        private static void ValidateNutritionValue(
+            bool isAvailable, double value, string fieldName)
+        {
+            if (isAvailable && (!double.IsFinite(value) || value < 0))
+                throw new ArgumentException(
+                    $"{fieldName} must be a finite, non-negative value when provided.");
         }
 
         // 2. Retrieve all products
@@ -63,6 +97,18 @@ namespace SmartFoodScanner.Core.Services
                 p.Barcode.Equals(
                     barcode.Trim(),
                     StringComparison.OrdinalIgnoreCase));
+        }
+
+        // Retrieve a product or throw a domain-specific exception.
+        public Product GetByBarcodeOrThrow(string barcode)
+        {
+            Product? product = FindByBarcode(barcode);
+
+            if (product == null)
+                throw new ProductNotFoundException(
+                    $"Product with barcode '{barcode}' was not found.");
+
+            return product;
         }
 
         // 4. Search by name
@@ -99,7 +145,7 @@ namespace SmartFoodScanner.Core.Services
                     "Sugar limit must be a finite non-negative value.");
 
             return _products
-                .Where(p => p.Sugars > maxSugar)
+                .Where(p => p.HasSugars && p.Sugars > maxSugar)
                 .ToList();
         }
 
@@ -107,6 +153,7 @@ namespace SmartFoodScanner.Core.Services
         public List<Product> GetTopThreeSugaryProducts()
         {
             return _products
+                .Where(p => p.HasSugars)
                 .OrderByDescending(p => p.Sugars)
                 .Take(3)
                 .ToList();
@@ -116,16 +163,21 @@ namespace SmartFoodScanner.Core.Services
         public Product? GetProductWithLowestSalt()
         {
             return _products
+                .Where(p => p.HasSalt)
                 .OrderBy(p => p.Salt)
                 .FirstOrDefault();
         }
 
         // 9. Average calories
-        public double GetAverageCalories()
+        public double? GetAverageCalories()
         {
-            return _products.Count == 0
-                ? 0
-                : _products.Average(p => p.EnergyKcal);
+            List<Product> productsWithEnergy = _products
+                .Where(p => p.HasEnergyKcal)
+                .ToList();
+
+            return productsWithEnergy.Count == 0
+                ? null
+                : productsWithEnergy.Average(p => p.EnergyKcal);
         }
 
         // 10. Total number of products
@@ -138,7 +190,22 @@ namespace SmartFoodScanner.Core.Services
         public CompatibilityStatus CheckCompatibility(
             Product product, UserProfile user)
         {
-            return _compatibilityService.AnalyzeProduct(product, user);
+            return _compatibilityService.AnalyzeProduct(product, user).Status;
+        }
+
+        public List<string> GetAllergenWarnings(Product product, UserProfile user)
+        {
+            return _compatibilityService.FindAllergenWarnings(product, user);
+        }
+
+        public List<string> GetDietaryWarnings(Product product, UserProfile user)
+        {
+            return _compatibilityService.FindDietaryWarnings(product, user);
+        }
+
+        public AnalysisResult AnalyzeProductDetailed(Product product, UserProfile user)
+        {
+            return _compatibilityService.AnalyzeProductDetailed(product, user);
         }
 
         // 12. Get nutritional grade
@@ -170,10 +237,79 @@ namespace SmartFoodScanner.Core.Services
             report.Add("");
             report.Add("----- DIETARY COMPATIBILITY -----");
 
-            CompatibilityStatus status =
-                _compatibilityService.AnalyzeProduct(product, user);
+            AnalysisResult analysis =
+                _compatibilityService.AnalyzeProductDetailed(product, user);
 
-            report.Add($"Compatibility: {status}");
+            report.Add($"Compatibility: {analysis.Status}");
+            foreach (string reason in analysis.Reasons)
+                report.Add($"- {reason}");
+
+            if (analysis.DetectedAllergens.Count > 0)
+            {
+                report.Add("Detected allergens:");
+                foreach (string allergen in analysis.DetectedAllergens)
+                    report.Add($"- {allergen}");
+            }
+
+            if (analysis.CriteriaNotSatisfied.Count > 0)
+            {
+                report.Add("Criteria not satisfied:");
+                foreach (string criterion in analysis.CriteriaNotSatisfied)
+                    report.Add($"- {criterion}");
+            }
+
+            if (analysis.MissingInformation.Count > 0)
+            {
+                report.Add("Missing information:");
+                foreach (string missing in analysis.MissingInformation)
+                    report.Add($"- {missing}");
+            }
+
+            report.Add("");
+            report.Add("----- DATA COMPLETENESS -----");
+
+            List<string> missingNutritionFields = new List<string>();
+            if (!product.HasEnergyKcal) missingNutritionFields.Add("EnergyKcal");
+            if (!product.HasProteins) missingNutritionFields.Add("Proteins");
+            if (!product.HasCarbs) missingNutritionFields.Add("Carbs");
+            if (!product.HasSugars) missingNutritionFields.Add("Sugars");
+            if (!product.HasFats) missingNutritionFields.Add("Fats");
+            if (!product.HasSalt) missingNutritionFields.Add("Salt");
+
+            if (!product.IsNutritionDataComplete)
+            {
+                string missingFields = missingNutritionFields.Count > 0
+                    ? string.Join(", ", missingNutritionFields)
+                    : "One or more nutrition values must be verified.";
+                report.Add($"- Missing verified nutrition fields: {missingFields}.");
+            }
+
+            if (product.Ingredients == null || product.Ingredients.Count == 0)
+                report.Add("- Ingredient list is missing.");
+
+            if (product.Certifications == null || product.Certifications.Count == 0)
+            {
+                report.Add("- No certification information provided.");
+            }
+            else
+            {
+                report.Add("Certification records:");
+                foreach (Certification certification in product.Certifications)
+                {
+                    string verification = certification.Status switch
+                    {
+                        "Verified" => $"Verified on {certification.CheckedAt:yyyy-MM-dd}",
+                        "IngredientFlagged" => "Ingredient flagged; not an official certification",
+                        "NeedsVerification" => "Information needs verification",
+                        _ => "Declared; not verified"
+                    };
+                    report.Add($"- {certification.Name} ({certification.IssuingOrganization}) — {verification}");
+                }
+            }
+
+            if (product.IsNutritionDataComplete &&
+                product.Ingredients != null && product.Ingredients.Count > 0)
+                report.Add("- Nutrition and ingredient data are available.");
 
             List<string> allergenWarnings =
                 _compatibilityService.FindAllergenWarnings(product, user);
@@ -201,12 +337,12 @@ namespace SmartFoodScanner.Core.Services
             report.Add(
                 $"Assessment: {_nutritionService.GetNutritionalAssessment(product)}");
 
-            report.Add($"Calories: {product.EnergyKcal} kcal / 100g");
-            report.Add($"Protein: {product.Proteins} g / 100g");
-            report.Add($"Carbohydrates: {product.Carbs} g / 100g");
-            report.Add($"Sugar: {product.Sugars} g / 100g");
-            report.Add($"Fat: {product.Fats} g / 100g");
-            report.Add($"Salt: {product.Salt} g / 100g");
+            report.Add($"Calories: {(product.HasEnergyKcal ? $"{product.EnergyKcal} kcal" : "N/A")} / 100g");
+            report.Add($"Protein: {(product.HasProteins ? $"{product.Proteins} g" : "N/A")} / 100g");
+            report.Add($"Carbohydrates: {(product.HasCarbs ? $"{product.Carbs} g" : "N/A")} / 100g");
+            report.Add($"Sugar: {(product.HasSugars ? $"{product.Sugars} g" : "N/A")} / 100g");
+            report.Add($"Fat: {(product.HasFats ? $"{product.Fats} g" : "N/A")} / 100g");
+            report.Add($"Salt: {(product.HasSalt ? $"{product.Salt} g" : "N/A")} / 100g");
 
             report.Add("");
             report.Add("----- RECOMMENDATIONS -----");

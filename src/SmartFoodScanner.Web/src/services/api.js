@@ -1,85 +1,79 @@
-﻿const API_BASE_URL = "http://localhost:5165";
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "http://localhost:5165").replace(/\/$/, "");
 
-export async function getProducts() {
-    const response = await fetch(`${API_BASE_URL}/api/products`);
+async function request(path, options = {}) {
+    let response;
 
-    if (!response.ok) {
-        throw new Error("Failed to retrieve products.");
+    try {
+        response = await fetch(`${API_BASE_URL}${path}`, {
+            ...options,
+            headers: {
+                ...(options.body ? { "Content-Type": "application/json" } : {}),
+                ...options.headers,
+            },
+        });
+    } catch {
+        throw new Error("Cannot reach SmartFoodScanner API. Make sure the backend is running.");
     }
 
-    return response.json();
-}
-
-export async function getProductByBarcode(barcode) {
-    const response = await fetch(
-        `${API_BASE_URL}/api/products/${encodeURIComponent(barcode)}`
-    );
+    const contentType = response.headers.get("content-type") || "";
+    const data = contentType.includes("application/json")
+        ? await response.json()
+        : await response.text();
 
     if (!response.ok) {
-        throw new Error(
-            response.status === 404
-                ? "Product not found."
-                : "Failed to retrieve product."
-        );
+        const message = typeof data === "object" && data !== null
+            ? data.error || data.message || `Request failed (${response.status}).`
+            : data || `Request failed (${response.status}).`;
+        throw new Error(message);
     }
 
-    return response.json();
+    return data;
 }
 
-export async function createProduct(product) {
-    const response = await fetch(`${API_BASE_URL}/api/products`, {
+export function getApiStatus() {
+    return request("/");
+}
+
+export function getProducts() {
+    return request("/api/products");
+}
+
+export function getProductByBarcode(barcode) {
+    return request(`/api/products/${encodeURIComponent(barcode)}`);
+}
+
+export function createProduct(product) {
+    return request("/api/products", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(product),
     });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-        throw new Error(data.error || "Failed to create product.");
-    }
-
-    return data;
 }
 
-export async function getProfiles() {
-    const response = await fetch(`${API_BASE_URL}/api/profiles`);
-
-    if (!response.ok) {
-        throw new Error("Failed to retrieve profiles.");
-    }
-
-    return response.json();
+export function getProfiles() {
+    return request("/api/profiles");
 }
 
-export async function createProfile(profile) {
-    const response = await fetch(`${API_BASE_URL}/api/profiles`, {
+export function createProfile(profile) {
+    return request("/api/profiles", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(profile),
     });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-        throw new Error(data.error || "Failed to create profile.");
-    }
-
-    return data;
 }
 
-export async function analyzeProduct(barcode, userId) {
-    const response = await fetch(`${API_BASE_URL}/api/analyze`, {
+export function analyzeProduct(barcode, userId) {
+    return request("/api/analyze", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ barcode, userId }),
     });
+}
 
-    const data = await response.json();
+export function compareProducts(firstBarcode, secondBarcode, userId = null) {
+    return request("/api/compare", {
+        method: "POST",
+        body: JSON.stringify({ firstBarcode, secondBarcode, userId }),
+    });
+}
 
-    if (!response.ok) {
-        throw new Error(data.error || "Analysis failed.");
-    }
-
-    return data;
+export function getProfileCompatibility(userId) {
+    return request(`/api/profiles/${encodeURIComponent(userId)}/compatibility`);
 }

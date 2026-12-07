@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\SmartFoodScanner.Core\SmartFoodScanner.Core.csproj" />
+    <ProjectReference Include="..\..\src\SmartFoodScanner.API\SmartFoodScanner.API.csproj" />
   </ItemGroup>
 
 </Project>

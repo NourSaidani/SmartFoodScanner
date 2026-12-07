@@ -9,33 +9,29 @@ namespace SmartFoodScanner.Core.Services
     {
         Low,
         Moderate,
-        High
+        High,
+        Unknown
     }
 
     public class NutritionService
     {
         private bool HasInvalidValues(Product product)
         {
-            return product.Sugar < 0 ||
-                   product.Fat < 0 ||
-                   product.Protein < 0 ||
-                   product.Calories < 0 ||
-                   product.Carbohydrates < 0 ||
-                   double.IsNaN(product.Sugar) ||
-                   double.IsNaN(product.Fat) ||
-                   double.IsNaN(product.Protein) ||
-                   double.IsNaN(product.Calories) ||
-                   double.IsNaN(product.Carbohydrates) ||
-                   double.IsInfinity(product.Sugar) ||
-                   double.IsInfinity(product.Fat) ||
-                   double.IsInfinity(product.Protein) ||
-                   double.IsInfinity(product.Calories) ||
-                   double.IsInfinity(product.Carbohydrates);
+            return
+                (product.HasSugars && (!double.IsFinite(product.Sugar) || product.Sugar < 0)) ||
+                (product.HasFats && (!double.IsFinite(product.Fat) || product.Fat < 0)) ||
+                (product.HasProteins && (!double.IsFinite(product.Protein) || product.Protein < 0)) ||
+                (product.HasEnergyKcal && (!double.IsFinite(product.Calories) || product.Calories < 0)) ||
+                (product.HasCarbs && (!double.IsFinite(product.Carbohydrates) || product.Carbohydrates < 0)) ||
+                (product.HasSalt && (!double.IsFinite(product.Salt) || product.Salt < 0));
         }
 
         public NutritionLevel EvaluateSugar(Product product)
         {
             ArgumentNullException.ThrowIfNull(product);
+
+            if (!product.HasSugars)
+                return NutritionLevel.Unknown;
 
             if (product.Sugar <= 5)
                 return NutritionLevel.Low;
@@ -50,6 +46,9 @@ namespace SmartFoodScanner.Core.Services
         {
             ArgumentNullException.ThrowIfNull(product);
 
+            if (!product.HasFats)
+                return NutritionLevel.Unknown;
+
             if (product.Fat <= 3)
                 return NutritionLevel.Low;
 
@@ -62,6 +61,9 @@ namespace SmartFoodScanner.Core.Services
         public NutritionLevel EvaluateProtein(Product product)
         {
             ArgumentNullException.ThrowIfNull(product);
+
+            if (!product.HasProteins)
+                return NutritionLevel.Unknown;
 
             if (product.Protein < 5)
                 return NutritionLevel.Low;
@@ -100,6 +102,15 @@ namespace SmartFoodScanner.Core.Services
 
             List<string> recommendations = new List<string>();
 
+            if (!product.HasEnergyKcal && !product.HasSugars &&
+                !product.HasFats && !product.HasProteins)
+            {
+                recommendations.Add(
+                    "Insufficient data: verified nutritional values per 100g are missing.");
+
+                return recommendations;
+            }
+
             if (HasInvalidValues(product))
             {
                 recommendations.Add(
@@ -108,21 +119,52 @@ namespace SmartFoodScanner.Core.Services
                 return recommendations;
             }
 
-            if (product.Sugar > 22.5)
-                recommendations.Add("High sugar: limit consumption.");
-            else if (product.Sugar > 5)
-                recommendations.Add("Moderate sugar: consume in moderation.");
+            if (product.HasSugars)
+            {
+                if (product.Sugar > 22.5)
+                    recommendations.Add("High sugar: limit consumption.");
+                else if (product.Sugar > 5)
+                    recommendations.Add("Moderate sugar: consume in moderation.");
+                else
+                    recommendations.Add("Low sugar content.");
+            }
             else
-                recommendations.Add("Low sugar content.");
+            {
+                recommendations.Add("Sugar information unavailable.");
+            }
 
-            if (product.Fat > 17.5)
-                recommendations.Add("High fat content: consume in moderation.");
+            if (product.HasFats)
+            {
+                if (product.Fat > 17.5)
+                    recommendations.Add("High fat content: consume in moderation.");
+            }
+            else
+            {
+                recommendations.Add("Fat information unavailable.");
+            }
 
-            if (product.Protein >= 10)
-                recommendations.Add("Good source of protein.");
+            if (product.HasProteins)
+            {
+                if (product.Protein >= 10)
+                    recommendations.Add("Good source of protein.");
+            }
+            else
+            {
+                recommendations.Add("Protein information unavailable.");
+            }
 
-            if (product.Calories > 400)
-                recommendations.Add("High energy content per 100g.");
+            if (product.HasEnergyKcal)
+            {
+                if (product.Calories > 400)
+                    recommendations.Add("High energy content per 100g.");
+            }
+            else
+            {
+                recommendations.Add("Energy information unavailable.");
+            }
+
+            if (!product.IsNutritionDataComplete)
+                recommendations.Add("Partial nutrition assessment: some values are not provided.");
 
             return recommendations;
         }
@@ -131,6 +173,9 @@ namespace SmartFoodScanner.Core.Services
         public string GetNutritionalAssessment(Product product)
         {
             ArgumentNullException.ThrowIfNull(product);
+
+            if (!product.HasEnergyKcal || !product.HasSugars || !product.HasFats)
+                return "Insufficient data: energy, sugar, and fat values are required for the overall assessment.";
 
             if (HasInvalidValues(product))
                 return "Insufficient data: invalid nutritional values.";
@@ -151,7 +196,8 @@ namespace SmartFoodScanner.Core.Services
         {
             ArgumentNullException.ThrowIfNull(product);
 
-            if (HasInvalidValues(product))
+            if (!product.HasEnergyKcal || !product.HasSugars ||
+                !product.HasFats || HasInvalidValues(product))
                 return "N/A";
 
             int score = CalculateRiskScore(product);
