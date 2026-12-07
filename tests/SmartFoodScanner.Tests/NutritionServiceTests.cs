@@ -96,6 +96,28 @@ namespace SmartFoodScanner.Tests
         }
 
         [Fact]
+        public void GetNutritionGrade_MissingNutritionData_ReturnsNA()
+        {
+            Product product = CreateProduct();
+            product.IsNutritionDataComplete = false;
+
+            Assert.Equal("N/A", _service.GetNutritionGrade(product));
+            Assert.Contains("Insufficient data",
+                _service.GetNutritionalAssessment(product));
+        }
+
+        [Fact]
+        public void EvaluateSugar_MissingNutritionData_ReturnsUnknown()
+        {
+            Product product = CreateProduct();
+            product.IsNutritionDataComplete = false;
+
+            Assert.Equal(
+                NutritionLevel.Unknown,
+                _service.EvaluateSugar(product));
+        }
+
+        [Fact]
         public void GetNutritionGrade_NegativeValues_ReturnsNA()
         {
             Product product = CreateProduct(sugar: -1);
