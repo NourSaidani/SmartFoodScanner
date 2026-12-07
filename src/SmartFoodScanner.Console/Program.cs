@@ -113,13 +113,19 @@ namespace SmartFoodScanner.ConsoleApp
 
                 product.Category = ReadRequired("Category: ");
 
-                Console.WriteLine("\nNutrition values per 100g:");
-                product.EnergyKcal = ReadDouble("Energy (kcal): ");
-                product.Proteins = ReadDouble("Proteins (g): ");
-                product.Carbs = ReadDouble("Carbohydrates (g): ");
-                product.Sugars = ReadDouble("Sugars (g): ");
-                product.Fats = ReadDouble("Fats (g): ");
-                product.Salt = ReadDouble("Salt (g): ");
+                bool hasNutritionData =
+                    ReadYesNo("Do you have verified nutrition values per 100g? (y/n): ");
+
+                if (hasNutritionData)
+                {
+                    Console.WriteLine("\nNutrition values per 100g:");
+                    product.EnergyKcal = ReadDouble("Energy (kcal): ");
+                    product.Proteins = ReadDouble("Proteins (g): ");
+                    product.Carbs = ReadDouble("Carbohydrates (g): ");
+                    product.Sugars = ReadDouble("Sugars (g): ");
+                    product.Fats = ReadDouble("Fats (g): ");
+                    product.Salt = ReadDouble("Salt (g): ");
+                }
 
                 int count = ReadInt("Number of ingredients: ", 0);
 
@@ -177,8 +183,8 @@ namespace SmartFoodScanner.ConsoleApp
                         new Certification(certificationName, description, issuer));
                 }
 
-                product.IsNutritionDataComplete = true;
-                product.IsDataComplete = count > 0;
+                product.IsNutritionDataComplete = hasNutritionData;
+                product.IsDataComplete = hasNutritionData && count > 0;
                 manager.AddProduct(product);
 
                 Console.WriteLine("\nProduct added successfully!");
