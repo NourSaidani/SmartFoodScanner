@@ -5,7 +5,7 @@ BASE_URL="http://127.0.0.1:5165"
 API_LOG="${TMPDIR:-/tmp}/smartfoodscanner-api-smoke.log"
 
 dotnet run --project src/SmartFoodScanner.API/SmartFoodScanner.API.csproj \
-  --no-build --urls "$BASE_URL" >"$API_LOG" 2>&1 &
+  --no-build --no-launch-profile -- --urls "$BASE_URL" >"$API_LOG" 2>&1 &
 API_PID=$!
 cleanup() {
   kill "$API_PID" 2>/dev/null || true
@@ -76,7 +76,16 @@ assert result["firstOnlyIngredients"], "First-only ingredient list is missing"
 print("Differences and N/A handling verified")
 PY
 
-echo "[5/7] Name search"
+echo "[5/9] Profile compatibility overview"
+curl --silent --show-error --fail "$BASE_URL/api/profiles/2/compatibility" -o /tmp/sfs-compatibility.json
+python3 - <<'PY'
+import json
+results = json.load(open("/tmp/sfs-compatibility.json", encoding="utf-8"))
+assert len(results) >= 5
+assert any(item["compatibility"] == "Incompatible" for item in results)
+PY
+
+echo "[6/9] Name search"
 curl --silent --show-error --fail \
   "$BASE_URL/api/products/search?name=chocolate" -o /tmp/sfs-search.json
 python3 - <<'PY'
@@ -85,14 +94,18 @@ results = json.load(open("/tmp/sfs-search.json", encoding="utf-8"))
 assert len(results) == 1 and results[0]["barcode"] == "100001"
 PY
 
-echo "[6/7] Duplicate barcode rejection"
+echo "[7/9] Unknown barcode returns 404"
+missing_status=$(curl --silent --output /tmp/sfs-missing.json --write-out "%{http_code}" "$BASE_URL/api/products/does-not-exist")
+test "$missing_status" = "404"
+
+echo "[8/9] Duplicate barcode rejection"
 duplicate_status=$(curl --silent --output /tmp/sfs-duplicate.json --write-out "%{http_code}" \
   -H "Content-Type: application/json" \
   -d '{"Name":"Duplicate","Brand":"Test","Barcode":"100001","Category":"Test","Ingredients":[]}' \
   "$BASE_URL/api/products")
 test "$duplicate_status" = "400"
 
-echo "[7/7] Product creation and persistence"
+echo "[9/9] Product creation and persistence"
 create_status=$(curl --silent --output /tmp/sfs-created.json --write-out "%{http_code}" \
   -H "Content-Type: application/json" \
   -d '{"Name":"Smoke Test Oats","Brand":"Test Brand","Barcode":"999991","Category":"Cereal","EnergyKcal":120,"Proteins":4,"Carbs":20,"Sugars":2,"Fats":1,"Salt":0.1,"Ingredients":[{"Name":"Oats","IsAllergen":false,"IsAnimalOrigin":false,"OriginStatus":"Plant"}]}' \
