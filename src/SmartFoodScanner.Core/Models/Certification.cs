@@ -9,9 +9,10 @@ namespace SmartFoodScanner.Core.Models
         public string Name { get; }
         public string Description { get; }
         public string IssuingOrganization { get; }
+        public bool IsVerified { get; }
 
         // Constructor with validation
-        public Certification(string name, string description, string issuingOrganization)
+        public Certification(string name, string description, string issuingOrganization, bool isVerified = false)
         {
             if (string.IsNullOrWhiteSpace(name))
                 throw new ArgumentException("Certification name cannot be empty.");
@@ -25,6 +26,7 @@ namespace SmartFoodScanner.Core.Models
             Name = name;
             Description = description;
             IssuingOrganization = issuingOrganization;
+            IsVerified = isVerified;
         }
     }
 }
