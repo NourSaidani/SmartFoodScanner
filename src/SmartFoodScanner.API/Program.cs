@@ -117,12 +117,12 @@ app.MapPost("/api/products", (CreateProductRequest request) =>
             request.Barcode);
 
         product.Category = request.Category ?? "";
-        product.EnergyKcal = request.EnergyKcal;
-        product.Proteins = request.Proteins;
-        product.Carbs = request.Carbs;
-        product.Sugars = request.Sugars;
-        product.Fats = request.Fats;
-        product.Salt = request.Salt;
+        product.EnergyKcal = request.EnergyKcal ?? 0;
+        product.Proteins = request.Proteins ?? 0;
+        product.Carbs = request.Carbs ?? 0;
+        product.Sugars = request.Sugars ?? 0;
+        product.Fats = request.Fats ?? 0;
+        product.Salt = request.Salt ?? 0;
 
         if (request.Ingredients != null)
         {
@@ -145,10 +145,13 @@ app.MapPost("/api/products", (CreateProductRequest request) =>
             request.Sugars, request.Fats, request.Salt
         };
 
-        if (nutritionValues.Any(value => !double.IsFinite(value) || value < 0))
+        if (nutritionValues.Any(value => value.HasValue &&
+            (!double.IsFinite(value.Value) || value.Value < 0)))
             return Results.BadRequest(new { error = "Nutritional values must be finite, non-negative numbers." });
 
-        product.IsDataComplete = request.Ingredients != null && request.Ingredients.Count > 0;
+        product.IsNutritionDataComplete = nutritionValues.All(value => value.HasValue);
+        product.IsDataComplete = product.IsNutritionDataComplete &&
+            product.Ingredients.Count > 0;
 
         manager.AddProduct(product);
         JsonDataStore.SaveList(productsPath, manager.GetAllProducts());
@@ -291,12 +294,12 @@ public record CreateProductRequest(
     string Brand,
     string Barcode,
     string? Category,
-    double EnergyKcal,
-    double Proteins,
-    double Carbs,
-    double Sugars,
-    double Fats,
-    double Salt,
+    double? EnergyKcal,
+    double? Proteins,
+    double? Carbs,
+    double? Sugars,
+    double? Fats,
+    double? Salt,
     List<CreateIngredientRequest>? Ingredients
 );
 
