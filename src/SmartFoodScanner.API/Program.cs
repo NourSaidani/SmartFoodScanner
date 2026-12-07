@@ -160,7 +160,8 @@ app.MapPost("/api/products", (CreateProductRequest request) =>
                 product.Certifications.Add(new Certification(
                     item.Name,
                     item.Description,
-                    item.IssuingOrganization));
+                    item.IssuingOrganization,
+                    item.IsVerified));
             }
         }
 
@@ -408,7 +409,8 @@ public record CreateIngredientRequest(
 public record CreateCertificationRequest(
     string Name,
     string Description,
-    string IssuingOrganization
+    string IssuingOrganization,
+    bool IsVerified = false
 );
 
 public record CreateProfileRequest(
