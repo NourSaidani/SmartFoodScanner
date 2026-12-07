@@ -278,12 +278,12 @@ namespace SmartFoodScanner.ConsoleApp
             Console.WriteLine($"Brand: {product.Brand}");
             Console.WriteLine($"Barcode: {product.Barcode}");
             Console.WriteLine($"Category: {product.Category}");
-            Console.WriteLine($"Energy: {product.EnergyKcal} kcal");
-            Console.WriteLine($"Proteins: {product.Proteins} g");
-            Console.WriteLine($"Carbohydrates: {product.Carbs} g");
-            Console.WriteLine($"Sugars: {product.Sugars} g");
-            Console.WriteLine($"Fats: {product.Fats} g");
-            Console.WriteLine($"Salt: {product.Salt} g");
+            Console.WriteLine($"Energy: {(product.HasEnergyKcal ? product.EnergyKcal + " kcal" : "Not provided")}");
+            Console.WriteLine($"Proteins: {(product.HasProteins ? product.Proteins + " g" : "Not provided")}");
+            Console.WriteLine($"Carbohydrates: {(product.HasCarbs ? product.Carbs + " g" : "Not provided")}");
+            Console.WriteLine($"Sugars: {(product.HasSugars ? product.Sugars + " g" : "Not provided")}");
+            Console.WriteLine($"Fats: {(product.HasFats ? product.Fats + " g" : "Not provided")}");
+            Console.WriteLine($"Salt: {(product.HasSalt ? product.Salt + " g" : "Not provided")}");
             Console.WriteLine($"Ingredients: {product.Ingredients.Count}");
 
             foreach (var ingredient in product.Ingredients)
@@ -521,8 +521,9 @@ namespace SmartFoodScanner.ConsoleApp
 
             if (manager.GetTotalProductCount() > 0)
             {
+                double? averageCalories = manager.GetAverageCalories();
                 Console.WriteLine(
-                    $"Average calories: {manager.GetAverageCalories():F2} kcal");
+                    $"Average calories: {(averageCalories.HasValue ? averageCalories.Value.ToString("F2") + " kcal" : "N/A")}");
 
                 var lowestSalt = manager.GetProductWithLowestSalt();
 
