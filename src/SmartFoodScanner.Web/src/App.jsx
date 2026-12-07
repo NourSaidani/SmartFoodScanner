@@ -141,8 +141,11 @@ function App() {
           .map(name => ({ Name: name, IsAllergen: false, IsAnimalOrigin: false, OriginStatus: "Unknown" })),
         Certifications: productForm.certifications.split(/\r?\n/)
           .map(line => line.split("|").map(part => part.trim()))
-          .filter(parts => parts.length === 3 && parts.every(Boolean))
-          .map(([Name, Description, IssuingOrganization]) => ({ Name, Description, IssuingOrganization })),
+          .filter(parts => parts.length === 4 && parts.slice(0, 3).every(Boolean))
+          .map(([Name, Description, IssuingOrganization, verified]) => ({
+            Name, Description, IssuingOrganization,
+            IsVerified: verified.toLowerCase() === "yes"
+          })),
       };
       await createProduct(payload);
       setProductForm(emptyProduct);
@@ -299,7 +302,7 @@ function App() {
                     {["energyKcal","proteins","carbs","sugars","fats","salt"].map((key,i) => <label key={key}>{["Energy kcal","Protein (g)","Carbs (g)","Sugar (g)","Fat (g)","Salt (g)"][i]}<input type="number" min="0" step="0.01" value={productForm[key]} onChange={e => setProductForm({...productForm,[key]:e.target.value})} /></label>)}
                   </div>
                   <label>Ingredients (comma separated)<textarea value={productForm.ingredients} onChange={e => setProductForm({...productForm,ingredients:e.target.value})} placeholder="Water, sugar, wheat..." rows="3" /></label>
-                  <label>Certifications (one per line: name | description | issuing organization)<textarea value={productForm.certifications} onChange={e => setProductForm({...productForm,certifications:e.target.value})} placeholder="Organic | Certified organic product | Certification body" rows="3" /></label>
+                  <label>Certifications (one per line: name | description | issuing organization | verified yes/no)<textarea value={productForm.certifications} onChange={e => setProductForm({...productForm,certifications:e.target.value})} placeholder="Organic | Certified organic product | Certification body | no" rows="3" /></label>
                   <button className="primary-action" disabled={saving}>{saving ? "Saving..." : "Add product"}</button>
                 </form>
               </section>
