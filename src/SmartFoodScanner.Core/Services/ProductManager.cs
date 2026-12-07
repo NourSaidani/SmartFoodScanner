@@ -59,6 +59,17 @@ namespace SmartFoodScanner.Core.Services
                 ? 1
                 : _products.Max(p => p.Id) + 1;
 
+            if (product.Certifications != null)
+            {
+                for (int index = 0; index < product.Certifications.Count; index++)
+                {
+                    Certification certification = product.Certifications[index];
+                    certification.ProductId = product.Id;
+                    if (certification.CertificationId <= 0)
+                        certification.CertificationId = index + 1;
+                }
+            }
+
             _products.Add(product);
         }
 
