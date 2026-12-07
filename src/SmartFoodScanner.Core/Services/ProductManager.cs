@@ -160,6 +160,16 @@ namespace SmartFoodScanner.Core.Services
             return _compatibilityService.AnalyzeProduct(product, user);
         }
 
+        public List<string> GetAllergenWarnings(Product product, UserProfile user)
+        {
+            return _compatibilityService.FindAllergenWarnings(product, user);
+        }
+
+        public List<string> GetDietaryWarnings(Product product, UserProfile user)
+        {
+            return _compatibilityService.FindDietaryWarnings(product, user);
+        }
+
         // 12. Get nutritional grade
         public string GetNutritionGrade(Product product)
         {
