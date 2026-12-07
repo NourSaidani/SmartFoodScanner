@@ -175,6 +175,15 @@ app.MapPost("/api/profiles", (CreateProfileRequest request) =>
 {
     try
     {
+        if (request.Age < 1 || request.Age > 120)
+            return Results.BadRequest(new { error = "Age must be between 1 and 120." });
+
+        if (!double.IsFinite(request.MaxSugar) || request.MaxSugar < 0 ||
+            !double.IsFinite(request.MaxSalt) || request.MaxSalt < 0)
+            return Results.BadRequest(new { error = "Sugar and salt limits must be finite, non-negative numbers." });
+
+        if (string.IsNullOrWhiteSpace(request.DietType))
+            return Results.BadRequest(new { error = "Diet type is required." });
         var profile = new UserProfile(request.FullName)
         {
             UserId = nextProfileId++,
