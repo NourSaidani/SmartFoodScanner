@@ -615,17 +615,42 @@ namespace SmartFoodScanner.ConsoleApp
             }
             else
             {
-                Console.WriteLine("Nutritional values per 100g:");
-                Console.WriteLine($"Calories: {first.EnergyKcal} vs {second.EnergyKcal} kcal");
-                Console.WriteLine($"Protein: {first.Proteins} vs {second.Proteins} g");
-                Console.WriteLine($"Carbohydrates: {first.Carbs} vs {second.Carbs} g");
-                Console.WriteLine($"Sugar: {first.Sugars} vs {second.Sugars} g");
-                Console.WriteLine($"Fat: {first.Fats} vs {second.Fats} g");
-                Console.WriteLine($"Salt: {first.Salt} vs {second.Salt} g");
+                Console.WriteLine("Nutritional comparison per 100g:");
+                PrintMetricDifference("Calories (kcal)", first.HasEnergyKcal, second.HasEnergyKcal, first.EnergyKcal, second.EnergyKcal);
+                PrintMetricDifference("Proteins (g)", first.HasProteins, second.HasProteins, first.Proteins, second.Proteins);
+                PrintMetricDifference("Sugar (g)", first.HasSugars, second.HasSugars, first.Sugars, second.Sugars);
+                PrintMetricDifference("Salt (g)", first.HasSalt, second.HasSalt, first.Salt, second.Salt);
+                PrintMetricDifference("Carbohydrates (g)", first.HasCarbs, second.HasCarbs, first.Carbs, second.Carbs);
+                PrintMetricDifference("Fats (g)", first.HasFats, second.HasFats, first.Fats, second.Fats);
                 Console.WriteLine($"Nutrition grades: {manager.GetNutritionGrade(first)} vs {manager.GetNutritionGrade(second)}");
             }
 
+            var firstOnlyIngredients = first.Ingredients
+                .Where(item => !second.Ingredients.Any(other =>
+                    string.Equals(item.Name, other.Name, StringComparison.OrdinalIgnoreCase)))
+                .Select(item => item.Name)
+                .ToList();
+
+            Console.WriteLine("\nIngredients found only in the first product:");
+            Console.WriteLine(firstOnlyIngredients.Count == 0
+                ? "None"
+                : string.Join(", ", firstOnlyIngredients));
+
             Pause();
+        }
+
+        static void PrintMetricDifference(
+            string label, bool firstAvailable, bool secondAvailable,
+            double firstValue, double secondValue)
+        {
+            if (!firstAvailable || !secondAvailable)
+            {
+                Console.WriteLine($"{label}: N/A (verified data missing)");
+                return;
+            }
+
+            Console.WriteLine(
+                $"{label}: {firstValue} vs {secondValue} | Difference: {Math.Abs(firstValue - secondValue)}");
         }
 
         // INPUT VALIDATION
