@@ -203,6 +203,11 @@ namespace SmartFoodScanner.ConsoleApp
                             allergen, animalOrigin, origin));
                 }
 
+                int traceCount = ReadInt("Number of possible trace allergens: ", 0);
+                for (int i = 0; i < traceCount; i++)
+                    product.TraceAllergens.Add(
+                        ReadRequired($"Trace allergen {i + 1}: "));
+
                 int certificationCount =
                     ReadInt("Number of certifications: ", 0);
 
