@@ -26,6 +26,7 @@ namespace SmartFoodScanner.Core.Models
 
         // Data completeness
         public bool IsDataComplete { get; set; }
+        public bool IsNutritionDataComplete { get; set; }
 
         // Certifications
         public List<Certification> Certifications { get; set; }
