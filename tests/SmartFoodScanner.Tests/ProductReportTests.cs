@@ -70,7 +70,7 @@ namespace SmartFoodScanner.Tests
             var report = manager.GenerateProductReport(product, user);
 
             Assert.Contains(report, line => line.Contains("NeedsVerification"));
-            Assert.Contains(report, line => line.Contains("Missing verified nutritional values"));
+            Assert.Contains(report, line => line.Contains("Missing verified nutrition fields"));
             Assert.Contains(report, line => line.Contains("Ingredient list is missing"));
             Assert.Contains(report, line => line.Contains("Nutrition Grade: N/A"));
         }
