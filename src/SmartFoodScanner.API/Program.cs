@@ -334,8 +334,24 @@ app.MapPost("/api/compare", (CompareRequest request) =>
             return Results.NotFound(new { error = "Dietary profile not found." });
     }
 
-    var nutritionAvailable =
-        first.IsNutritionDataComplete && second.IsNutritionDataComplete;
+    var availableFields = new
+    {
+        EnergyKcal = first.HasEnergyKcal && second.HasEnergyKcal,
+        Proteins = first.HasProteins && second.HasProteins,
+        Carbs = first.HasCarbs && second.HasCarbs,
+        Sugars = first.HasSugars && second.HasSugars,
+        Fats = first.HasFats && second.HasFats,
+        Salt = first.HasSalt && second.HasSalt
+    };
+    var requiredComparisonAvailable =
+        availableFields.EnergyKcal && availableFields.Proteins &&
+        availableFields.Sugars && availableFields.Salt;
+
+    var firstOnlyIngredients = first.Ingredients
+        .Where(item => !second.Ingredients.Any(other =>
+            string.Equals(item.Name, other.Name, StringComparison.OrdinalIgnoreCase)))
+        .Select(item => item.Name)
+        .ToList();
 
     return Results.Ok(new
     {
@@ -367,10 +383,12 @@ app.MapPost("/api/compare", (CompareRequest request) =>
             NutritionGrade = manager.GetNutritionGrade(second),
             Compatibility = profile == null ? null : manager.CheckCompatibility(second, profile).ToString()
         },
-        NutritionComparisonAvailable = nutritionAvailable,
-        ComparisonNote = nutritionAvailable
-            ? "Nutritional values are compared per 100g."
-            : "Comparison is limited because one or both products are missing verified nutritional values."
+        AvailableFields = availableFields,
+        NutritionComparisonAvailable = requiredComparisonAvailable,
+        FirstOnlyIngredients = firstOnlyIngredients,
+        ComparisonNote = requiredComparisonAvailable
+            ? "Required comparison values are available per 100g. Other unavailable fields are marked N/A."
+            : "Some required comparison values are missing; unavailable fields are marked N/A."
     });
 });
 
