@@ -58,6 +58,19 @@ namespace SmartFoodScanner.Tests
         }
 
         [Fact]
+        public void AddProduct_AssignsProductAndCertificationIdentifiers()
+        {
+            var product = new Product("Certified Food", "Brand", "777001");
+            product.Certifications.Add(new Certification(
+                "Organic", "Evidence reference", "Certification Body"));
+
+            _manager.AddProduct(product);
+
+            Assert.Equal(product.Id, product.Certifications[0].ProductId);
+            Assert.Equal(1, product.Certifications[0].CertificationId);
+        }
+
+        [Fact]
         public void FindByNameAndBrand_AreCaseInsensitive()
         {
             _manager.AddProduct(new Product("Dark Chocolate", "Sweet Foods", "100001"));
