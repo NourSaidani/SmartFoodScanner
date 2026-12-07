@@ -217,11 +217,26 @@ namespace SmartFoodScanner.Tests
         }
 
         [Fact]
-        public void AnalyzeProduct_BalancedRestriction_ReturnsNeedsVerification()
+        public void AnalyzeProduct_BalancedRestriction_WithCompleteData_ReturnsCompatible()
         {
             Product product = CreateProduct("Rice");
             UserProfile user = new UserProfile("Test User");
 
+            user.DietaryRestrictions.Add("Balanced");
+
+            Assert.Equal(
+                CompatibilityStatus.Compatible,
+                _service.AnalyzeProduct(product, user).Status);
+        }
+
+        [Fact]
+        public void AnalyzeProduct_BalancedRestriction_WithMissingNutrition_ReturnsNeedsVerification()
+        {
+            Product product = CreateProduct("Rice");
+            product.HasSalt = false;
+            product.IsNutritionDataComplete = false;
+            product.IsDataComplete = false;
+            UserProfile user = new UserProfile("Test User");
             user.DietaryRestrictions.Add("Balanced");
 
             Assert.Equal(
