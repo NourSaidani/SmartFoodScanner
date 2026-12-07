@@ -54,6 +54,16 @@ function parseIngredients(value) {
     }));
 }
 
+function safeHttpUrl(value) {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return ["http:", "https:"].includes(url.protocol) ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 function field(item, lower, upper) {
   return item?.[lower] ?? item?.[upper] ?? "";
 }
@@ -552,7 +562,7 @@ function Scanner({barcode,setBarcode,onSubmit,searching,selectedProduct}) {
       <div className="scanner-info-columns">
         <div><strong>Ingredients and declared flags</strong>{(selectedProduct.ingredients || selectedProduct.Ingredients || []).length ? <ul className="ingredient-detail-list">{(selectedProduct.ingredients || selectedProduct.Ingredients).map((item,index)=><li key={item.id || item.Id || index}><span>{item.name || item.Name}</span><small>{(item.isAllergen || item.IsAllergen) ? "Declared allergen" : "No allergen flag"} · {(item.isAnimalOrigin || item.IsAnimalOrigin) ? "Animal origin" : "Not marked animal origin"} · Origin: {item.originStatus || item.OriginStatus || "Unknown"}</small></li>)}</ul> : <p>Ingredient list not provided.</p>}</div>
         <div><strong>Possible traces</strong><p>{(selectedProduct.traceAllergens || selectedProduct.TraceAllergens || []).join(", ") || "No trace information supplied"}</p></div>
-        <div><strong>Certifications and evidence</strong>{(selectedProduct.certifications || selectedProduct.Certifications || []).length ? (selectedProduct.certifications || selectedProduct.Certifications).map((item,index) => <p key={item.certificationId || item.CertificationId || index}>{item.type || item.Type || item.name || item.Name} — {item.status || item.Status || (item.isVerified || item.IsVerified ? "Verified" : "Declared")} · {item.issuer || item.Issuer || item.issuingOrganization || item.IssuingOrganization}{(item.evidenceUrl || item.EvidenceUrl) ? <> · <a href={item.evidenceUrl || item.EvidenceUrl} target="_blank" rel="noreferrer">Evidence</a></> : " · No evidence supplied"}</p>) : <p>No certification information. Ingredient analysis is not official proof of Halal certification.</p>}</div>
+        <div><strong>Certifications and evidence</strong>{(selectedProduct.certifications || selectedProduct.Certifications || []).length ? (selectedProduct.certifications || selectedProduct.Certifications).map((item,index) => <p key={item.certificationId || item.CertificationId || index}>{item.type || item.Type || item.name || item.Name} — {item.status || item.Status || (item.isVerified || item.IsVerified ? "Verified" : "Declared")} · {item.issuer || item.Issuer || item.issuingOrganization || item.IssuingOrganization}{safeHttpUrl(item.evidenceUrl || item.EvidenceUrl) ? <> · <a href={safeHttpUrl(item.evidenceUrl || item.EvidenceUrl)} target="_blank" rel="noreferrer">Evidence</a></> : " · No valid evidence link supplied"}</p>) : <p>No certification information. Ingredient analysis is not official proof of Halal certification.</p>}</div>
         <div><strong>Possible traces</strong><p>{(selectedProduct.traceAllergens || selectedProduct.TraceAllergens || []).join(", ") || "No trace information provided"}</p></div>
       </div>
     </div>}
