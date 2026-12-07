@@ -29,6 +29,12 @@ namespace SmartFoodScanner.Tests
                     "Unknown"));
             product.IsNutritionDataComplete = true;
             product.IsDataComplete = true;
+            product.HasEnergyKcal = true;
+            product.HasProteins = true;
+            product.HasCarbs = true;
+            product.HasSugars = true;
+            product.HasFats = true;
+            product.HasSalt = true;
 
             return product;
         }
