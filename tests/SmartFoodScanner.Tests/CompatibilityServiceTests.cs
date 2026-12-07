@@ -149,6 +149,38 @@ namespace SmartFoodScanner.Tests
         }
 
         [Fact]
+        public void AnalyzeProduct_ExceedingProfileSugarLimit_ReturnsIncompatible()
+        {
+            Product product = CreateProduct("Rice");
+            product.Sugar = 12;
+
+            UserProfile user = new UserProfile("Test User")
+            {
+                MaxSugar = 10
+            };
+
+            Assert.Equal(
+                CompatibilityStatus.Incompatible,
+                _service.AnalyzeProduct(product, user));
+        }
+
+        [Fact]
+        public void AnalyzeProduct_ExceedingProfileSaltLimit_ReturnsIncompatible()
+        {
+            Product product = CreateProduct("Rice");
+            product.Salt = 2;
+
+            UserProfile user = new UserProfile("Test User")
+            {
+                MaxSalt = 1
+            };
+
+            Assert.Equal(
+                CompatibilityStatus.Incompatible,
+                _service.AnalyzeProduct(product, user));
+        }
+
+        [Fact]
         public void FindAllergenWarnings_NoMatchingAllergy_ReturnsEmptyList()
         {
             Product product = CreateProduct("Rice");
