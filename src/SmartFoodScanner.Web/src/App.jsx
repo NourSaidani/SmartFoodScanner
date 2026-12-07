@@ -345,7 +345,7 @@ function App() {
                 <form className="data-form" onSubmit={handleCreateProfile}>
                   <label>Full name<input required value={profileForm.fullName} onChange={e => setProfileForm({...profileForm,fullName:e.target.value})} /></label>
                   <label>Age<input required type="number" min="1" max="120" value={profileForm.age} onChange={e => setProfileForm({...profileForm,age:e.target.value})} /></label>
-                  <label>Diet type<select value={profileForm.dietType} onChange={e => setProfileForm({...profileForm,dietType:e.target.value})}><option>Balanced</option><option>Vegetarian</option><option>Vegan</option><option>Other</option></select></label>
+                  <label>Diet type<select value={profileForm.dietType} onChange={e => setProfileForm({...profileForm,dietType:e.target.value})}><option>Balanced</option><option>Vegetarian</option><option>Vegan</option><option>GlutenFree</option><option>LowSugar</option><option>Other</option></select></label>
                   <div className="form-grid">
                     <label>Maximum sugar (g)<input type="number" min="0" step="0.1" value={profileForm.maxSugar} onChange={e => setProfileForm({...profileForm,maxSugar:e.target.value})} /></label>
                     <label>Maximum salt (g)<input type="number" min="0" step="0.1" value={profileForm.maxSalt} onChange={e => setProfileForm({...profileForm,maxSalt:e.target.value})} /></label>
