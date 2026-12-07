@@ -517,3 +517,38 @@ button { cursor: pointer; }
   outline: 2px solid #F4D5DF;
   border-color: var(--raspberry);
 }
+
+.comparison-result {
+  margin-top: 24px;
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+  color: var(--plum);
+}
+.comparison-result > p { color: var(--muted); font-size: 12px; line-height: 1.6; }
+.comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+  margin: 17px 0;
+}
+.comparison-card {
+  border: 1px solid #F0D8E1;
+  background: #FFF9FB;
+  border-radius: 12px;
+  padding: 17px;
+}
+.comparison-card h3 { font: 500 19px 'Fraunces', serif; margin: 8px 0 4px; }
+.comparison-card p { color: var(--muted); font-size: 11px; }
+.comparison-card > strong { display: inline-block; color: var(--raspberry); font-size: 12px; margin-top: 8px; }
+.comparison-table { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.comparison-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) 1fr 1fr;
+  gap: 10px;
+  padding: 11px 13px;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+}
+.comparison-row:last-child { border-bottom: 0; }
+.comparison-row span { color: var(--muted); }
+.comparison-row strong { text-align: center; }
