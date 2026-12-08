@@ -11,7 +11,6 @@ services:
   - type: web
     name: smartfoodscanner-web
     runtime: static
-    plan: free
     rootDir: src/SmartFoodScanner.Web
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
@@ -21,4 +20,4 @@ services:
         fromService:
           type: web
           name: smartfoodscanner-api
-          property: host
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
