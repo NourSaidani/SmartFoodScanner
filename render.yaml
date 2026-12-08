@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: smartfoodscanner-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    autoDeploy: true
+
+  - type: web
+    name: smartfoodscanner-web
+    runtime: static
+    plan: free
+    rootDir: src/SmartFoodScanner.Web
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    autoDeploy: true
+    envVars:
+      - key: VITE_API_BASE_URL
+        fromService:
+          type: web
+          name: smartfoodscanner-api
+          property: host
