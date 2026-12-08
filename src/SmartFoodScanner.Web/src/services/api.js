@@ -1,4 +1,7 @@
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "http://localhost:5165").replace(/\/$/, "");
+const configuredApiUrl = (import.meta.env.VITE_API_BASE_URL || "http://localhost:5165").trim();
+const API_BASE_URL = (/^https?:\/\//i.test(configuredApiUrl)
+    ? configuredApiUrl
+    : `https://${configuredApiUrl}`).replace(/\/$/, "");
 
 async function request(path, options = {}) {
     let response;
