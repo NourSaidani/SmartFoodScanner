@@ -153,3 +153,13 @@ The console menu contains the nine required operations: add product, display all
 - The current JSON store is local to the API host.
 - Compatibility checks are rule-based educational guidance, not medical advice or a guarantee against cross-contamination.
 - Full browser-to-API end-to-end testing and the instructor's exact acceptance checklist still need to be completed.
+
+## Deploy the website (Render)
+
+The repository includes a Render Blueprint (render.yaml) that creates:
+- **smartfoodscanner-api** — the ASP.NET Core 10 API, built from the root Dockerfile.
+- **smartfoodscanner-web** — the React/Vite static website, built from src/SmartFoodScanner.Web.
+
+To publish both services, connect the GitHub repository in Render and create a new Blueprint using this repository. Render builds the frontend with the API hostname supplied through VITE_API_BASE_URL. The API allows the deployed website origin.
+
+The free API service uses an ephemeral filesystem. Demonstration products and profiles are seeded automatically, but records created during a hosted demo may be lost when the service restarts or redeploys. Use a persistent database/disk before treating this as a production service.
